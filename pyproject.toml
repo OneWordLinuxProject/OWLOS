@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "owlos"
+version = "0.1.0"
+description = "OWL (OneWordLinux Project) — OWLOS core daemons, dynamic MCP translator, and native GNOME extensions"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+owld = "owld.server:main"
+owl-mcpd = "owl_mcpd.server:main"
+owl = "owl_terminal_mode.ai_mode:main"
+owl-fix = "owl_terminal_mode.ai_mode:main_fix"
+owl-summarize = "owl_nautilus.summary_dialog:main"
+owl-gnome-bridge = "owl_gnome_bridge.cli:main"
+owl-ai-setup = "owl_gnome_bridge.ai_wizard:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
