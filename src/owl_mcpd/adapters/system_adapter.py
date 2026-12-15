@@ -12,22 +12,22 @@ from owl_mcpd.adapters.base import BaseAdapter, ToolSpec, TranslatedAction
 
 
 class SystemAdapter(BaseAdapter):
-    """Translates AI system queries and GNOME GSettings actions."""
+    """Translates system queries and GNOME GSettings actions."""
 
     name = "system"
-    description = "Ubuntu sistem bilgisi ve GNOME GSettings çeviri adaptörü"
+    description = "Ubuntu system info and GNOME GSettings translation adapter"
 
     def list_tools(self) -> list[ToolSpec]:
         return [
             ToolSpec(
                 name="system.os_info",
-                description="İşletim sistemi, çekirdek ve disk kullanım bilgilerini okur.",
+                description="Read OS release, kernel version, and disk usage.",
                 input_schema={"type": "object", "properties": {}},
                 risk_tier=RiskTier.READ_ONLY,
             ),
             ToolSpec(
                 name="system.gsettings_get",
-                description="Bir GNOME GSettings anahtarının değerini okur.",
+                description="Read a GNOME GSettings key value.",
                 input_schema={
                     "type": "object",
                     "properties": {
@@ -40,7 +40,7 @@ class SystemAdapter(BaseAdapter):
             ),
             ToolSpec(
                 name="system.gsettings_set",
-                description="Bir GNOME GSettings anahtarını değiştirir (kullanıcı onayı gerekir).",
+                description="Update a GNOME GSettings key value (requires approval).",
                 input_schema={
                     "type": "object",
                     "properties": {
@@ -68,7 +68,7 @@ class SystemAdapter(BaseAdapter):
                 tool_name=tool_name,
                 adapter_name=self.name,
                 risk_tier=RiskTier.READ_ONLY,
-                preview_text="Sistem bilgileri okundu",
+                preview_text="Read system information",
                 direct_result={
                     "os": pretty,
                     "kernel": platform.release(),
@@ -82,13 +82,13 @@ class SystemAdapter(BaseAdapter):
             schema = str(arguments.get("schema", "")).strip()
             key = str(arguments.get("key", "")).strip()
             if not schema or not key:
-                raise ValueError("schema ve key zorunludur")
+                raise ValueError("schema and key are required")
             cmd = ["gsettings", "get", schema, key]
             return TranslatedAction(
                 tool_name=tool_name,
                 adapter_name=self.name,
                 risk_tier=RiskTier.READ_ONLY,
-                preview_text=f"GNOME ayarı okunuyor: {schema} {key}",
+                preview_text=f"Reading GNOME setting: {schema} {key}",
                 command=cmd,
                 shell_command=f"gsettings get {schema} {key}",
             )
@@ -98,13 +98,13 @@ class SystemAdapter(BaseAdapter):
             key = str(arguments.get("key", "")).strip()
             value = str(arguments.get("value", "")).strip()
             if not schema or not key or not value:
-                raise ValueError("schema, key ve value zorunludur")
+                raise ValueError("schema, key, and value are required")
             cmd = ["gsettings", "set", schema, key, value]
             return TranslatedAction(
                 tool_name=tool_name,
                 adapter_name=self.name,
                 risk_tier=RiskTier.MUTATING,
-                preview_text=f"GNOME ayarı değiştirilecek: {schema} {key} -> {value}",
+                preview_text=f"Update GNOME setting: {schema} {key} -> {value}",
                 command=cmd,
                 shell_command=f"gsettings set {schema} {key} {value}",
             )

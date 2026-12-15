@@ -15,15 +15,15 @@ _PKG_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9+.\-]{0,127}$")
 
 def _validate_package_name(raw: Any) -> str:
     if not isinstance(raw, str) or not _PKG_NAME_RE.match(raw.strip().lower()):
-        raise ValueError(f"Geçersiz APT paket adı: {raw!r}")
+        raise ValueError(f"Invalid APT package name: {raw!r}")
     return raw.strip().lower()
 
 
 class AptAdapter(BaseAdapter):
-    """Translates AI package intents into Ubuntu APT commands."""
+    """Translates package intents into Ubuntu APT commands."""
 
     name = "apt"
-    description = "Ubuntu APT paket yönetimi çeviri adaptörü"
+    description = "Ubuntu APT package management translation adapter"
 
     def detect(self) -> bool:
         return shutil.which("apt-get") is not None or shutil.which("apt") is not None
@@ -32,7 +32,7 @@ class AptAdapter(BaseAdapter):
         return [
             ToolSpec(
                 name="apt.install",
-                description="Ubuntu APT üzerinden paket kurar (sudo yetkisi gerektirir).",
+                description="Install a package via Ubuntu APT (requires sudo).",
                 input_schema={
                     "type": "object",
                     "properties": {"package": {"type": "string"}},
@@ -42,7 +42,7 @@ class AptAdapter(BaseAdapter):
             ),
             ToolSpec(
                 name="apt.remove",
-                description="Ubuntu APT üzerinden paket kaldırır (sudo yetkisi gerektirir).",
+                description="Remove a package via Ubuntu APT (requires sudo).",
                 input_schema={
                     "type": "object",
                     "properties": {"package": {"type": "string"}},
@@ -52,7 +52,7 @@ class AptAdapter(BaseAdapter):
             ),
             ToolSpec(
                 name="apt.search",
-                description="APT depolarında paket arar (salt-okunur).",
+                description="Search APT repositories for packages (read-only).",
                 input_schema={
                     "type": "object",
                     "properties": {"query": {"type": "string"}},
@@ -62,7 +62,7 @@ class AptAdapter(BaseAdapter):
             ),
             ToolSpec(
                 name="apt.info",
-                description="Bir APT paketinin ayrıntılarını gösterir (salt-okunur).",
+                description="Show package metadata from APT cache (read-only).",
                 input_schema={
                     "type": "object",
                     "properties": {"package": {"type": "string"}},
@@ -80,7 +80,7 @@ class AptAdapter(BaseAdapter):
                 tool_name=tool_name,
                 adapter_name=self.name,
                 risk_tier=RiskTier.SUDO_REQUIRED,
-                preview_text=f"'{pkg}' paketi APT ile kurulacak: sudo apt-get install -y {pkg}",
+                preview_text=f"Install '{pkg}' via APT: sudo apt-get install -y {pkg}",
                 command=cmd,
                 shell_command=f"sudo apt-get install -y {pkg}",
                 metadata={"package": pkg},
@@ -93,7 +93,7 @@ class AptAdapter(BaseAdapter):
                 tool_name=tool_name,
                 adapter_name=self.name,
                 risk_tier=RiskTier.SUDO_REQUIRED,
-                preview_text=f"'{pkg}' paketi kaldırılacak: sudo apt-get remove -y {pkg}",
+                preview_text=f"Remove '{pkg}' via APT: sudo apt-get remove -y {pkg}",
                 command=cmd,
                 shell_command=f"sudo apt-get remove -y {pkg}",
                 metadata={"package": pkg},
@@ -102,13 +102,13 @@ class AptAdapter(BaseAdapter):
         if tool_name == "apt.search":
             query = str(arguments.get("query", "")).strip()
             if not query or len(query) > 100:
-                raise ValueError("Geçersiz arama sorgusu")
+                raise ValueError("Invalid search query")
             cmd = ["apt-cache", "search", query]
             return TranslatedAction(
                 tool_name=tool_name,
                 adapter_name=self.name,
                 risk_tier=RiskTier.READ_ONLY,
-                preview_text=f"APT paket araması: {query}",
+                preview_text=f"APT package search: {query}",
                 command=cmd,
                 shell_command=f"apt-cache search {query}",
             )
@@ -120,7 +120,7 @@ class AptAdapter(BaseAdapter):
                 tool_name=tool_name,
                 adapter_name=self.name,
                 risk_tier=RiskTier.READ_ONLY,
-                preview_text=f"'{pkg}' paket bilgileri okunuyor",
+                preview_text=f"Inspecting package info for '{pkg}'",
                 command=cmd,
                 shell_command=f"apt-cache show {pkg}",
             )

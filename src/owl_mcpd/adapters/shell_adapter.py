@@ -12,13 +12,13 @@ class ShellAdapter(BaseAdapter):
     """Translates general shell commands and tags them with the appropriate RiskTier."""
 
     name = "shell"
-    description = "Kontrollü Linux kabuk komutu çeviri ve risk sınıflandırma adaptörü"
+    description = "Controlled Linux shell command translation and risk classification adapter"
 
     def list_tools(self) -> list[ToolSpec]:
         return [
             ToolSpec(
                 name="shell.run",
-                description="Bir Linux terminal komutunu risk sınıflandırması ile hazırlar.",
+                description="Prepare a Linux terminal command with risk tier classification.",
                 input_schema={
                     "type": "object",
                     "properties": {"command": {"type": "string"}},
@@ -33,13 +33,13 @@ class ShellAdapter(BaseAdapter):
             raise KeyError(f"Unknown shell tool: {tool_name}")
         cmd = str(arguments.get("command", "")).strip()
         if not cmd:
-            raise ValueError("Komut boş olamaz")
+            raise ValueError("Command cannot be empty")
         tier = classify_shell_command(cmd)
         return TranslatedAction(
             tool_name=tool_name,
             adapter_name=self.name,
             risk_tier=tier,
-            preview_text=f"Terminal komutu ({tier.value}): {cmd}",
+            preview_text=f"Shell command ({tier.value}): {cmd}",
             command=["/bin/bash", "-lc", cmd],
             shell_command=cmd,
         )
