@@ -54,7 +54,7 @@ class AdapterRegistry:
     def translate(self, tool_name: str, arguments: dict[str, Any]) -> TranslatedAction:
         adapter = self._tool_map.get(tool_name)
         if adapter is None:
-            raise KeyError(f"Desteklenmeyen MCP aracı: {tool_name}")
+            raise KeyError(f"Unsupported MCP tool: {tool_name}")
         return adapter.translate(tool_name, arguments)
 
     async def execute_action(
@@ -82,7 +82,7 @@ class AdapterRegistry:
             }
 
         if not action.command:
-            return {"status": "error", "error": "Çalıştırılacak komut bulunamadı"}
+            return {"status": "error", "error": "No executable command found"}
 
         proc = await asyncio.create_subprocess_exec(
             *action.command,
