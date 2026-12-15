@@ -1,11 +1,11 @@
 # ROADMAP — OWLOS Yapılacaklar ve Geliştirme Fazları
 
-> **Durum:** Faz 1 + Faz 2 MVP tamamlandı; Faz 3 (Subiquity & Ubuntu 26.04 `.deb`/ISO) sıradaki aşama.  
+> **Durum:** Faz 1 + Faz 2 + Faz 3 (İlk `.deb`, Plymouth, Subiquity & 26.04.1 ISO Hattı) tamamlandı; VM testi, Official Flavor kaynak paketleri ve kalan özellik vizyonu sırada.  
 > Bu dosya projenin uçtan uca yapılacaklar listesini ve aşamalarını takip eder.
 
 ---
 
-## Faz 0: Vizyon, Tasarım ve Teknik Kararlar (Mevcut Aşama)
+## Faz 0: Vizyon, Tasarım ve Teknik Kararlar (Devam Eden Süreç)
 - [x] Proje kimliği belirlendi: **OWL (OneWordLinux Project)** / **OWLOS (OneWordLinuxOS)**
 - [x] Taban dağıtım belirlendi: **Ubuntu 26.04 LTS** (uzun vadede Ubuntu Official Flavor hedefi)
 - [x] AI motoru stratejisi belirlendi: Kullanıcı seçimi (BYOK API, Abonelik, Yerel, gelecek **OWLAI** waitlist/kod)
@@ -16,7 +16,8 @@
 - [x] Güvenlik ve izin modelinin (kademeli onay + `SUDO_ASKPASS` köprüsü) netleştirilmesi
 - [x] **Eklenti Öncelikli UI Kararı:** Bağımsız OWL uygulamaları yerine mevcut GNOME uygulamalarına eklentiler (GNOME Shell, Nautilus, mevcut Terminalde AI Modu, mevcut GNOME Ayarlar'da "Ayarı Özetle" + AI paneli) yazılması kesinleşti.
 - [ ] Preset özellik matrisinin (*Tam Ajantik / Yarı Ajantik / Minimum Ajan*) belirlenmesi (acelesi yok)
-- [ ] Açık kaynak lisansı ve Git repo yapısının oluşturulması
+- [x] GitHub deposunun oluşturulması (`OneWordLinuxProject/OWLOS`)
+- [ ] Açık kaynak lisansının (DFSG/OSI: GPL-3.0 / Apache-2.0 / MIT) seçilip `LICENSE` eklenmesi
 
 ---
 
@@ -46,14 +47,18 @@
 
 ---
 
-## Faz 3: Kurulum (Subiquity) ve Ubuntu 26.04 Paketleme
-- [ ] Tüm bileşenlerin temiz `.deb` paketlerine dönüştürülmesi
-- [ ] `owlos-desktop` meta-paketinin oluşturulması
-- [ ] **Subiquity (Ubuntu Desktop Installer)** AI özelleştirme ekranının geliştirilmesi
-  - [ ] Hazır presetler: *Tam Ajantik*, *Yarı Ajantik*, *Minimum Ajan*
-  - [ ] Tek tek özellik seçimi (custom)
-- [ ] Ubuntu 26.04 tabanlı ilk test **OWLOS ISO** görüntüsünün üretilmesi (`live-build`)
-- [ ] Sanal makinede (VM) uçtan uca kurulum ve kullanım testleri
+## Faz 3: Kurulum (Subiquity), Plymouth Markalaması ve Ubuntu 26.04.1 Paketleme
+- [x] `owlos-desktop_0.1.0_all.deb` paket derleyicisinin ve `update-alternatives` / `prerm` geri alma kurallarının hazırlanması
+- [x] **`OWL-LOGO.svg` Markalaması ve Plymouth Açılış Teması (`owlos`)**
+  - [x] Şeffaf dairesel rozetli PNG/sprite üreteci (`packaging/branding/generate-assets.py`)
+  - [x] Obsidyen + `#D47131` Plymouth açılış teması + LUKS şifre desteği
+- [x] **Subiquity (Ubuntu Desktop Installer) Özelleştirmesi (Çatallamadan)**
+  - [x] Resmi `/usr/share/desktop-provision/whitelabel.yaml` ve OWLOS kurulum slaytları
+  - [x] `/casper/install-sources.yaml` içinde 3 preset (*Minimum Ajan* varsayılan, *Yarı Ajantik*, *Tam Ajantik*)
+  - [x] İlk açılışta tek tek özellik ve AI motoru seçimi (`owl-ai-setup`)
+- [x] Ubuntu 26.04.1 katmanlı ISO entegrasyon hattının yazılması (`packaging/iso/build-owlos-iso.sh`)
+- [ ] Üretilen `owlos-26.04.1-desktop-amd64.iso` dosyasının VM'de (QEMU/KVM) uçtan uca kurulum ve kullanım testleri
+- [ ] Debian source package (`debian/control`, `debian/rules`, DEP-5 `debian/copyright`, `lintian`, `autopkgtest`) dönüşümü
 
 ---
 

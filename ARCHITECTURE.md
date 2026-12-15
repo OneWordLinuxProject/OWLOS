@@ -1,6 +1,6 @@
-# ARCHITECTURE — OWLOS Sistem Mimarisi (Taslak)
+# ARCHITECTURE — OWLOS Sistem Mimarisi
 
-> **Durum:** Faz 1 + Faz 2 MVP Uygulandı (Ubuntu 26.04 LTS hedefli, Python 3 stdlib + GTK4/Libadwaita)  
+> **Durum:** Faz 1 + Faz 2 + Faz 3 (İlk Paketleme, Plymouth & Subiquity) Uygulandı (Ubuntu 26.04.1 LTS hedefli, Python 3 stdlib + Yerel GNOME Eklentileri)  
 > **IPC:** `$XDG_RUNTIME_DIR/owl/owld.sock` ve `$XDG_RUNTIME_DIR/owl/owl-mcpd.sock` (`0600` Unix Domain Socket JSON-RPC 2.0)
 
 ---
@@ -58,7 +58,7 @@ flowchart TD
 
 ### 2.1. `owld` — Merkezi AI Daemon'ı
 Tüm OWLOS uygulamalarının konuştuğu tek merkezi servistir.
-- **Sağlayıcı Soyutlama (Provider Abstraction):** Üstteki uygulamalar (Nautilus, Terminal, Chat-Terminal) arkada yerel model mi, BYOK API mi yoksa OWLAI mı çalıştığını bilmez; tek bir yerel API/IPC üzerinden istek atar.
+- **Sağlayıcı Soyutlama (Provider Abstraction):** Üstteki GNOME eklentileri (GNOME Shell, Nautilus, Terminal AI Modu) arkada yerel model mi, BYOK API mi yoksa OWLAI mı çalıştığını bilmez; tek bir yerel `0600` Unix socket JSON-RPC arayüzü üzerinden istek atar.
 - **Profil / Preset Yönetimi:** Subiquity'de seçilen (ve sonradan değiştirilebilen) aktif modülleri ve ajan seviyesini (*Tam Ajantik / Yarı Ajantik / Minimum Ajan*) yönetir.
 - **OWLAI Entegrasyonu:** İlk sürümde waitlist bağlantısı; platform açıldığında lisans/kredi kodu doğrulama ve kota takibi.
 
@@ -72,35 +72,31 @@ OWLOS'un en özgün mimari parçasıdır.
   - Medya ve masaüstü uygulamaları için `MPRIS`, `XDG Portals`, `CLI` adaptörleri ve gerekirse erişilebilirlik (`AT-SPI2`) katmanı
 - **Genişletilebilirlik:** Yeni uygulama adaptörleri modüler profiller halinde eklenebilir.
 
-### 2.3. Chat-Terminal Uygulaması & Güvenli `sudo` Akışı
-- Ön yüzde sohbet arayüzü, arka planda kontrollü bir PTY (pseudo-terminal) oturumu çalıştırır.
-- Örnek: *"Firefox kur"* → `owld` + `owl-mcpd` komutu (`sudo apt install firefox`) belirler → kullanıcı onayı ve yetki gerektiğinde **Polkit veya özel bir `SUDO_ASKPASS` köprüsü** aracılığıyla şifreyi güvenli biçimde doğrudan chat arayüzünde ister (şifre LLM'e asla gönderilmez, yalnızca yerel yetki mekanizmasına iletilir).
+### 2.3. Mevcut Terminalde AI Modu & Güvenli `sudo` Akışı (`owl_terminal_mode`)
+- Ayrı bir terminal uygulaması yazmak yerine halihazırdaki GNOME Terminal / Ptyxis içinde doğrudan çalışır (`owl` / `owl "Firefox kur"`).
+- Örnek: *"Firefox kur"* → `owld` + `owl-mcpd` komutu (`sudo -A apt-get install -y firefox`) hazırlar → kademeli güvenlik politikası gereği kullanıcı onayı alır → yetki gerektiğinde tek kullanımlık `0600` Unix soketi ve **`SUDO_ASKPASS` köprüsü** aracılığıyla şifreyi doğrudan terminal içinde güvenli biçimde ister (şifre LLM'e, loglara veya kabuk geçmişine asla yazılmaz).
 
-### 2.4. Akıllı Terminal (Hata Ampulü 💡)
-- Komut çıkış kodunu (`exit code != 0`) ve `stderr` çıktısını izler (shell integration / OSC kodları veya terminal eklentisi ile).
-- Hata algılandığında ilgili bloğun yanında ampul 💡 ikonu gösterir.
-- Tıklandığında hata bağlamı `owld`'ye gönderilir → açıklayıcı özet + uygulanabilir **"Çözüm"** aksiyonu sunulur.
+### 2.4. Terminal Hata Ampulü (💡) & `owl-fix`
+- `/etc/profile.d/owl-shell-hook.sh` (Bash/Zsh) ile komut çıkış kodunu (`exit code != 0`) izler.
+- Hata algılandığında terminalde `💡 [OWL İpucu]` uyarısı gösterir; `owl-fix` ile hata bağlamı `owld`'ye gönderilir → anlaşılır açıklama + onaylı **"Çözüm"** aksiyonu sunulur.
 
-### 2.5. Nautilus (Dosyalar) Eklentisi
-- Ubuntu 26.04'ün varsayılan dosya yöneticisi Nautilus için eklenti (ör. `nautilus-python` veya yerel C/Rust uzantısı).
-- Seçili dosya(lar) üzerinde sağ tık menüsüne bağlama duyarlı tek kelimelik aksiyonlar (*Özetle*, vb.) ekler ve sonucu hafif bir arayüzde/bildirimde gösterir.
+### 2.5. GNOME Shell (`owl@onewordlinux.org`) & Nautilus Eklentisi
+- **GNOME Shell Eklentisi:** Hızlı Ayarlar menüsünden Ajan Modu yönetimi, mevcut GNOME Ayarlar (`gnome-control-center`) penceresi odaktayken üst çubukta otomatik beliren **"🦉 Ayarı Özetle"** butonu ve GNOME'un yerleşik Eklenti Ayarları (`prefs.js`).
+- **Nautilus (Dosyalar) Eklentisi:** Sağ tık menüsüne **"OWL: Özetle"** aksiyonunu ekler (`/usr/share/nautilus-python/extensions/owl_nautilus_ext.py`).
 
 ---
 
-## 3. Kurulum ve Dağıtım Mimarisi (Ubuntu 26.04 LTS)
+## 3. Kurulum, Markalama ve Dağıtım Mimarisi (Ubuntu 26.04.1 LTS)
 
-- **Subiquity Özelleştirmesi:** Ubuntu Desktop Installer (Subiquity) akışına **"OWLOS AI Yapılandırması"** ekranı eklenir.
-  - Preset seçimi: `Tam Ajantik` | `Yarı Ajantik` | `Minimum Ajan`
-  - Gelişmiş / Özel görünüm: Modül bazlı aç/kapa anahtarları
-  - İsteğe bağlı ilk AI motoru seçimi (veya "Kurulumdan sonra ayarla")
+- **Subiquity Özelleştirmesi (Çatallamadan):** Resmi `/usr/share/desktop-provision/whitelabel.yaml`, özel OWLOS slaytları ve `/casper/install-sources.yaml` (3 preset: `Minimum Ajan` varsayılan, `Yarı Ajantik`, `Tam Ajantik`) + ilk açılışta tek seferlik modül/motor sihirbazı (`owl-ai-setup`).
+- **Plymouth & Logo Markalaması:** Yalnızca özgün `OWL-LOGO.svg` kullanılır; `owlos` Plymouth teması `update-alternatives` ile temiz kurulur ve `apt purge` edildiğinde standart Ubuntu temasına geri döner.
 - **Paketleme Stratejisi (Official Flavor Uyumluluğu):**
-  - Her bileşen ayrı `.deb` paketi olarak paketlenir (`owld`, `owl-mcpd`, `owl-chat-terminal`, `owl-nautilus-ext`, `owl-terminal-helper`, `owlos-settings`).
-  - Tüm sistem `owlos-desktop` meta-paketi üzerinden kurulabilir.
-  - ISO üretimi için Ubuntu standartlarına uygun `live-build` / `ubuntu-image` hattı hedeflenir.
+  - `owlos-desktop` paketi üzerinden tüm çekirdek servisler, GNOME eklentileri, Plymouth teması ve Subiquity varlıkları kurulur; uzun vadede çoklu kaynak paket (`lintian` + `autopkgtest` + Germinate Seed) ve Launchpad/`cdimage` uyumu hedeflenir.
 
 ---
 
-## 4. Güvenlik İlkeleri (Taslak)
+## 4. Güvenlik İlkeleri (Kademeli Model)
 
-- **Şifre İzolasyonu:** `sudo` / Polkit şifreleri chat arayüzünde maskeli yerel bir bileşenle alınır; **asla** LLM prompt'una, loglara veya bulut API'lerine gönderilmez.
-- **Açık Onay:** Sistem durumunu değiştiren işlemler (`apt install`, dosya silme, servis yeniden başlatma, terminal "Çözüm" uygulaması) varsayılan olarak açık kullanıcı onayı gerektirir. *(Detaylı izin kademeleri `TBD`.)*
+- **Kademeli Risk Sınıflandırması:** `READ_ONLY` otomatik çalışır; `MUTATING` ve `SUDO_REQUIRED` her zaman açık kullanıcı onayı gerektirir.
+- **Şifre İzolasyonu:** `sudo` şifreleri tek kullanımlık `0600` yerel `SUDO_ASKPASS` köprüsüyle alınır; **asla** LLM prompt'una, loglara veya harici ağa gönderilmez.
+- **Opt-in Gizlilik:** İlk kurulumda varsayılan preset `Minimum Ajan` olarak gelir; açık kullanıcı onayı olmadan bulut API'lerine veri gönderilmez.

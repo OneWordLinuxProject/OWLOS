@@ -11,7 +11,7 @@
 - **Gelecek AI Platformu:** OWLAI (abonelik / kredi tabanlı kendi model platformu)
 - **Taban Dağıtım:** **Ubuntu 26.04 LTS** (Klasik Ubuntu / GNOME masaüstü ortamı)
 - **Dağıtım Stratejisi:** Klasik Ubuntu 26.04 modifiye edilerek OWLOS oluşturulacak. Uzun vadede **Ubuntu Official Flavor** statüsüne geçebilecek kadar temiz, modüler ve standartlara uygun paketleme hedeflenir.
-- **Mevcut Durum:** Faz 1 + Faz 2 MVP (`owld`, `owl-mcpd`, Chat-Terminal, Nautilus eklentisi, Terminal Hata Ampulü, OWL Ayarlar) Python 3 + GTK4/Libadwaita ile inşa edildi. Proje sahibi mevcut açıklananların toplam vizyonun yaklaşık **%10'u** olduğunu belirtmiştir; kalan özellikler aşamalı olarak eklenecektir.
+- **Mevcut Durum:** Aktif geliştirme aşamasında. Faz 1 (`owld`, `owl-mcpd`), Faz 2 (yerel GNOME Shell eklentisi `owl@onewordlinux.org`, Nautilus sağ tık eklentisi, mevcut Terminal içi AI Modu + 💡 hata ampulü) ve Faz 3'ün ilk paketleme/markalama/Subiquity/Plymouth/ISO derleme hattı tamamlandı (`17/17` otomatik test geçiyor). Proje sahibi mevcut açıklananların toplam vizyonun yaklaşık **%10'u** olduğunu belirtmiştir; kalan özellikler aşamalı olarak eklenecektir.
 
 ---
 
@@ -48,12 +48,12 @@ OWLOS, **"her şeyi bir kelimeyle yaptırabildiğimiz, ajan odaklı ama kullanı
 - Kendi bağımsız ayar uygulamamız yerine mevcut **GNOME Ayarlar (`gnome-control-center`)** ve **GNOME Shell** içine eklentiler yazılır.
 - Örnek: Mevcut GNOME Ayarlar'da bir ayarı anlamayan kullanıcı için **"Ayarı Özetle"** butonu/aksiyonu ve GNOME Shell Hızlı Ayarlar / Ayarlar paneli üzerinden AI motoru ve ajan preset yönetimi.
 
-### 3.4. Dinamik Çeviri Daemon'ı (`owl-mcpd` — WineHQ Yaklaşımı)
+### 3.5. Dinamik Çeviri Daemon'ı (`owl-mcpd` — WineHQ Yaklaşımı)
 - **Önemli Karar:** Her uygulamanın ayrı ayrı kendi MCP sunucusunu yazması/taşıması **hedeflenmemektedir**.
-- Bunun yerine merkezi ve dinamik bir araç/daemon (örneğin `owl-mcpd` / `owl/mcp daemon`) geliştirilecektir.
+- Bunun yerine merkezi ve dinamik bir araç/daemon (`owl-mcpd`) geliştirilmiştir.
 - Bu daemon, **WineHQ benzeri bir çeviri/uyumluluk katmanı** gibi çalışır: AI'dan gelen standart MCP/tool isteklerini, sistemdeki mevcut uygulamaların anlayacağı yerel arayüzlere (D-Bus, CLI, GSettings, APT, systemd, XDG Portals vb.) dinamik olarak çevirir.
 
-### 3.5. Esnek AI Motoru Seçimi ve OWLAI
+### 3.6. Esnek AI Motoru Seçimi ve OWLAI
 Kullanıcı sistemin AI motorunu kendisi seçer:
 1. **API Anahtarı (BYOK):** Kullanıcının kendi API anahtarını girmesi (Gemini, OpenAI, Anthropic vb.).
 2. **Abonelik Bağlantısı:** Mevcut AI aboneliklerini kullanabilme.
@@ -62,14 +62,10 @@ Kullanıcı sistemin AI motorunu kendisi seçer:
    - İlk aşamada kullanıcılar sistem içinden **OWLAI waitlist**'ine kaydolabilir.
    - OWLAI yayınlandığında kullanıcılar platformdan abonelik veya kredi satın alarak edindikleri **kodu sisteme girip** OWL'un kendi modelini doğrudan kullanabilir.
 
-### 3.6. Kurulumda (Subiquity) AI Özelleştirmesi
-- Ubuntu 26.04'ün kurulum aracı olan **Subiquity** içine özel bir **AI Bölümü** eklenecektir.
-- Kullanıcı burada:
-  - İstediği AI özelliklerini tek tek açıp kapatabilir, **veya**
-  - Hazır presetlerden birini seçebilir:
-    - **Tam Ajantik**
-    - **Yarı Ajantik**
-    - **Minimum Ajan**
+### 3.7. Kurulumda (Subiquity) AI Özelleştirmesi ve Plymouth Açılış Teması
+- Ubuntu 26.04'ün kurulum aracı **Subiquity** çatallanmadan, resmi `/usr/share/desktop-provision/whitelabel.yaml`, özel slaytlar ve `/casper/install-sources.yaml` kancalarıyla özelleştirilir.
+- Kullanıcı kurulumda **Minimum Ajan** *(varsayılan, opt-in gizlilik)*, **Yarı Ajantik** veya **Tam Ajantik** presetlerinden birini seçebilir ve ilk açılışta modülleri tek tek özelleştirebilir.
+- Sistem ve Plymouth açılış temasında yalnızca özgün **`OWL-LOGO.svg`** kullanılır.
 
 ---
 
