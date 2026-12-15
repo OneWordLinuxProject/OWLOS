@@ -6,108 +6,107 @@
 
 <p align="center">
   <strong>OWL (OneWordLinux Project) • Ubuntu OneWord Remix (Ubuntu 26.04 LTS)</strong><br/>
-  <em>Her şeyi tek kelimeyle yaptırabilen, mevcut GNOME uygulamalarına eklenti olarak yerleşen, gizlilik ve kullanıcı kontrolü odaklı Linux dağıtımı.</em>
+  <em>A privacy-first, Ubuntu-based desktop distribution that integrates contextual AI directly into native GNOME apps via modular extensions.</em>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Base-Ubuntu%2026.04%20LTS-D47131?style=flat-square" alt="Ubuntu 26.04 LTS" />
-  <img src="https://img.shields.io/badge/Status-Aktif%20Geliştirme%20(MVP%20Hazır)-2ea44f?style=flat-square" alt="Status" />
+  <img src="https://img.shields.io/badge/Status-Active%20Development-2ea44f?style=flat-square" alt="Active Development" />
   <img src="https://img.shields.io/badge/UI-Native%20GNOME%20Extensions-4A86CF?style=flat-square" alt="Native GNOME Extensions" />
-  <img src="https://img.shields.io/badge/Core-Python%203%20Stdlib%20(Zero%20PyPI%20Deps)-3776AB?style=flat-square" alt="Python 3 Stdlib" />
-  <img src="https://img.shields.io/badge/Goal-Ubuntu%20Official%20Flavor-121216?style=flat-square" alt="Ubuntu Official Flavor Goal" />
+  <img src="https://img.shields.io/badge/Core-Python%203%20Stdlib-3776AB?style=flat-square" alt="Python 3 Stdlib" />
+  <img src="https://img.shields.io/badge/Path-Ubuntu%20Official%20Flavor-121216?style=flat-square" alt="Ubuntu Official Flavor Path" />
 </p>
 
 ---
 
-## Nedir?
+## Overview
 
-**OWLOS (Ubuntu OneWord Remix)**, yapay zekâyı sisteme sonradan yapıştırılmış bağımsız bir uygulama olarak değil; **mevcut GNOME/Ubuntu masaüstünün içine yerel eklenti olarak yerleşen** doğal bir katman olarak kurgular.
+**OWLOS (Ubuntu OneWord Remix)** brings single-word, context-aware AI workflows into Ubuntu Desktop without forcing bloated standalone apps or cloud lock-in.
 
-- **Sıfır Ayrı Uygulama İlkesi:** Kendi rakip masaüstü uygulamalarımızı yazmak yerine mevcut GNOME uygulamalarını güçlendiririz.
-- **Zorunlu Olmayan Ajan (Opt-in Gizlilik):** Daha kurulum aşamasında (**Subiquity**) kullanıcı **Minimum Ajan**, **Yarı Ajantik** veya **Tam Ajantik** presetlerinden birini seçebilir ya da özellikleri tek tek açıp kapatabilir.
-- **Ubuntu Official Flavor Uyumu:** Çekirdek Ubuntu paketleri ve Subiquity çatallanmaz; tüm bileşenler temiz `.deb` paketleri, GNOME eklentileri ve standart sistem katmanları olarak sunulur.
+- **Extension-First Desktop:** Instead of replacing Ubuntu's native apps, OWLOS enhances existing GNOME apps—Files (Nautilus), GNOME Settings, GNOME Shell, and your existing Terminal.
+- **Opt-In Control from Install:** Right inside Ubuntu's installer (**Subiquity**), users choose between **Minimal Agent** *(privacy-first default)*, **Semi-Agentic**, or **Full Agentic**, and can toggle individual modules at any time.
+- **Engine Freedom:** Run **Local Models** (Ollama / llama.cpp), bring your own **API Key (BYOK)** (OpenAI / Gemini / Anthropic), connect an existing **Subscription**, or join the upcoming **OWLAI** platform (waitlist & subscription/credit code activation).
+- **Ubuntu Official Flavor Path:** Zero forks of Ubuntu core packages or Subiquity—built cleanly with standard `.deb` packaging, Debian alternatives, and native GNOME extensions.
 
 ---
 
-## Temel Özellikler
+## Key Components
 
-| Bileşen | Ne Yapar? |
+| Component | Description |
 | --- | --- |
-| **GNOME Shell Eklentisi (`owl@onewordlinux.org`)** | GNOME Hızlı Ayarlar'a (Quick Settings) Ajan Modu menüsü ekler; mevcut **GNOME Ayarlar** penceresi odaktayken üst çubukta otomatik **"🦉 Ayarı Özetle"** butonu gösterir; GNOME'un yerleşik Eklenti Ayarları (`prefs.js`) içinden yapılandırılır. |
-| **Mevcut Terminalde AI Modu (`owl` & `owl-fix`)** | Halihazırdaki GNOME Terminal / Ptyxis içinde doğrudan `owl "Firefox kur"` veya interaktif `owl>` modunu çalıştırır. Komut hata verdiğinde 💡 ipucu verir ve tek adımda **Çözüm** önerir. `sudo` şifreleri izole `SUDO_ASKPASS` köprüsüyle alınır ve **asla** LLM'e gönderilmez. |
-| **Dosyalar (Nautilus) Eklentisi** | Mevcut GNOME Dosyalar uygulamasında belgelere sağ tıklayınca **"OWL: Özetle"** aksiyonunu ekler. |
-| **`owl-mcpd` (WineHQ Benzeri Dinamik Çeviri)** | Her uygulamadan ayrı MCP sunucusu beklemek yerine, AI isteklerini mevcut Linux arayüzlerine (`APT`, dosya sistemi, `GSettings`, kontrollü kabuk) dinamik olarak çeviren modüler daemon. |
-| **`owld` (Özgür AI Motoru + OWLAI)** | Sağlayıcıdan bağımsız merkezi AI daemon'ı: **Yerel** (Ollama / llama.cpp), **API Anahtarı (BYOK)** (OpenAI / Gemini / Anthropic), **Abonelik** veya gelecek **OWLAI** platformu (Waitlist & abonelik/kredi kodu). |
-| **Subiquity & Plymouth Markalaması** | Subiquity çatallanmadan resmi `whitelabel.yaml`, özel slaytlar, `install-sources.yaml` AI presetleri ve **OWL-LOGO** içeren obsidyen + `#D47131` Plymouth açılış teması. |
+| **GNOME Shell Extension (`owl@onewordlinux.org`)** | Adds an OWL AI Quick Settings menu for switching presets, displays a contextual **"🦉 Summarize Setting"** button in the top bar whenever **GNOME Settings** is focused, and exposes native configuration in GNOME Extensions Preferences (`prefs.js`). |
+| **Native Terminal AI Mode (`owl` & `owl-fix`)** | Runs directly inside your existing GNOME Terminal / Ptyxis (`owl "install firefox"` or interactive `owl>` mode). Detects failed commands with a 💡 hint and one-step **Fix** action. `sudo` passwords are collected via an isolated `0600` `SUDO_ASKPASS` bridge and **never** sent to any model or log. |
+| **GNOME Files (Nautilus) Extension** | Adds a right-click **"OWL: Summarize"** action to documents in Nautilus. |
+| **`owl-mcpd` (Dynamic Translation Layer)** | WineHQ-inspired compatibility daemon that translates standardized MCP tool calls into native Linux interfaces (`APT`, filesystem, `GSettings`, controlled shell) so existing apps work without custom rewrites. |
+| **`owld` (Central AI Router)** | Provider-agnostic local daemon abstracting Local (Ollama / llama.cpp), BYOK API, Subscription, and OWLAI engines behind a private `0600` Unix Domain Socket JSON-RPC API. |
+| **Subiquity & Plymouth Branding** | Non-forking Subiquity customization (`whitelabel.yaml`, slides, `install-sources.yaml` presets) and an obsidian + `#D47131` Plymouth boot splash featuring `OWL-LOGO.svg`. |
 
 ---
 
-## Hızlı Başlangıç (Geliştirici & Test)
+## Quick Start (Development & Testing)
 
-Gereksinimler: Ubuntu 26.04 / 26.10, Python 3.12+, `python3-gi`, `gir1.2-gtk-4.0`, `gir1.2-adw-1` (sıfır harici PyPI paketi).
+Requirements: Ubuntu 26.04+, Python 3.12+, `python3-gi`, `gir1.2-gtk-4.0`, `gir1.2-adw-1` (zero external PyPI dependencies).
 
 ```bash
-# 1. Otomatik test paketini çalıştırın
+# 1. Run the automated test suite
 PYTHONPATH=src pytest -v tests/
 
-# 2. Çekirdek daemon'ları başlatın
+# 2. Start the core daemons
 PYTHONPATH=src python3 -m owl_mcpd.server &
 PYTHONPATH=src python3 -m owld.server &
 
-# 3. Mevcut terminalinizde AI Modu'nu deneyin
-PYTHONPATH=src python3 -m owl_terminal_mode.ai_mode "sistem bilgisi"
-PYTHONPATH=src python3 -m owl_terminal_mode.ai_mode "Firefox kur"
+# 3. Try Terminal AI Mode inside your current terminal
+PYTHONPATH=src python3 -m owl_terminal_mode.ai_mode "system info"
+PYTHONPATH=src python3 -m owl_terminal_mode.ai_mode "install firefox"
 
-# 4. Terminal hata ampulü kancasını mevcut kabuğa ekleyin
+# 4. Enable the Terminal Error Lightbulb hook in your shell
 source src/owl_terminal_mode/owl-shell-hook.sh
 ```
 
 ---
 
-## `.deb` Paketi ve Ubuntu 26.04.1 ISO Üretimi
+## Building the `.deb` Package & Ubuntu 26.04.1 ISO
 
 ```bash
-# 1. owlos-desktop_0.1.0_all.deb paketini derleyin (root gerekmez)
+# 1. Build owlos-desktop_0.1.0_all.deb (no root required)
 ./packaging/deb/build-deb.sh
 
-# 2. Resmi Ubuntu 26.04.1 Desktop ISO'suna entegre edin (Subiquity + Plymouth + OWL-LOGO + GNOME Eklentileri)
-sudo ./packaging/iso/build-owlos-iso.sh /yol/ubuntu-26.04.1-desktop-amd64.iso
+# 2. Remaster an official Ubuntu 26.04.1 LTS Desktop ISO with OWLOS
+sudo ./packaging/iso/build-owlos-iso.sh /path/to/ubuntu-26.04.1-desktop-amd64.iso
 ```
 
-Ayrıntılı ISO derleme adımları için [packaging/iso/README.md](./packaging/iso/README.md) dosyasına bakın.
+See [packaging/iso/README.md](./packaging/iso/README.md) for detailed ISO build instructions.
 
 ---
 
-## Depo Yapısı
+## Repository Layout
 
 ```text
-OWL/
-├── OWL-LOGO.svg                              # Özgün OWLOS baykuş amblemi (vektörel)
+OWLOS/
+├── OWL-LOGO.svg                              # Original OWLOS shield emblem (vector)
 ├── src/
-│   ├── owl_common/                           # Yapılandırma, presetler, kademeli güvenlik, 0600 Unix IPC
-│   ├── owld/                                 # Merkezi AI daemon'ı (Local, BYOK, Subscription, OWLAI, Mock)
-│   ├── owl_mcpd/                             # WineHQ benzeri dinamik MCP -> Linux çeviri daemon'ı
-│   ├── owl_terminal_mode/                    # Mevcut terminal içi AI Modu, askpass köprüsü, 💡 hata ampulü
-│   ├── owl_nautilus/                         # Nautilus sağ tık 'OWL: Özetle' eklentisi
-│   └── owl_gnome_bridge/                     # GNOME Shell CLI köprüsü & ilk kurulum AI sihirbazı
+│   ├── owl_common/                           # Config, presets, tiered security, 0600 Unix IPC
+│   ├── owld/                                 # Central AI router (Local, BYOK, Subscription, OWLAI, Mock)
+│   ├── owl_mcpd/                             # WineHQ-like dynamic MCP-to-Linux translation daemon
+│   ├── owl_terminal_mode/                    # Existing Terminal AI Mode, askpass bridge, 💡 lightbulb
+│   ├── owl_nautilus/                         # Nautilus right-click 'OWL: Summarize' extension
+│   └── owl_gnome_bridge/                     # GNOME Shell CLI bridge & first-boot AI setup wizard
 ├── extensions/gnome-shell/
-│   └── owl@onewordlinux.org/                 # Yerel GNOME Shell eklentisi (Quick Settings, Ayarı Özetle, prefs.js)
+│   └── owl@onewordlinux.org/                 # Native GNOME Shell extension (Quick Settings, Summarize Setting, prefs.js)
 ├── packaging/
-│   ├── branding/                             # OWL-LOGO PNG/sprite üreteci
-│   ├── plymouth/owlos/                       # OWLOS Plymouth açılış teması
-│   ├── subiquity/                            # whitelabel.yaml, slaytlar, install-sources.yaml üreteci
-│   ├── deb/                                  # owlos-desktop .deb derleyici & GSettings override
-│   ├── iso/                                  # Ubuntu 26.04.1 katmanlı ISO derleme hattı
-│   └── systemd/                              # owld & owl-mcpd kullanıcı servisleri
-└── tests/                                    # Pytest birim ve entegrasyon testleri
+│   ├── branding/                             # OWL-LOGO PNG & Plymouth sprite generator
+│   ├── plymouth/owlos/                       # OWLOS Plymouth boot splash theme
+│   ├── subiquity/                            # whitelabel.yaml, slides, install-sources.yaml generator
+│   ├── deb/                                  # owlos-desktop .deb builder & GSettings override
+│   ├── iso/                                  # Ubuntu 26.04.1 layered ISO builder
+│   └── systemd/                              # owld & owl-mcpd systemd user units
+└── tests/                                    # Pytest unit and integration suite
 ```
 
 ---
 
-## Dokümantasyon Haritası
+## Documentation
 
-Projeye katkı verecek **geliştiriciler ve yapay zeka ajanları** için temel referanslar:
-
-1. **[PROJECT_INFO.md](./PROJECT_INFO.md)** — Vizyon, felsefe, kesinleşen kararlar, `TBD` başlıklar ve **Bölüm 6: Ubuntu Official Flavor & Teknik Uyum Kuralları (Ajan Direktifleri)**.
-2. **[ARCHITECTURE.md](./ARCHITECTURE.md)** — Katman diyagramı, `owld` / `owl-mcpd` mimarisi, güvenli `sudo` izolasyonu ve GNOME/Subiquity entegrasyonu.
-3. **[ROADMAP.md](./ROADMAP.md)** — Faz 0'dan Faz 4'e kadar tamamlanan ve planlanan kilometre taşları.
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)** — System architecture, `owld` / `owl-mcpd` design, security isolation, and GNOME / Subiquity integration.
+- **[ROADMAP.md](./ROADMAP.md)** — Project milestones and release phases.
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** — Contribution workflow and Ubuntu Official Flavor technical compliance standards.

@@ -1,70 +1,61 @@
-# ROADMAP — OWLOS Yapılacaklar ve Geliştirme Fazları
+# ROADMAP — OWLOS Development Phases
 
-> **Durum:** Faz 1 + Faz 2 + Faz 3 (İlk `.deb`, Plymouth, Subiquity & 26.04.1 ISO Hattı) tamamlandı; VM testi, Official Flavor kaynak paketleri ve kalan özellik vizyonu sırada.  
-> Bu dosya projenin uçtan uca yapılacaklar listesini ve aşamalarını takip eder.
-
----
-
-## Faz 0: Vizyon, Tasarım ve Teknik Kararlar (Devam Eden Süreç)
-- [x] Proje kimliği belirlendi: **OWL (OneWordLinux Project)** / **OWLOS (OneWordLinuxOS)**
-- [x] Taban dağıtım belirlendi: **Ubuntu 26.04 LTS** (uzun vadede Ubuntu Official Flavor hedefi)
-- [x] AI motoru stratejisi belirlendi: Kullanıcı seçimi (BYOK API, Abonelik, Yerel, gelecek **OWLAI** waitlist/kod)
-- [x] Uygulama entegrasyon yaklaşımı belirlendi: WineHQ benzeri dinamik **`owl-mcpd`** çeviri daemon'ı
-- [x] Kurulum yaklaşımı belirlendi: **Subiquity** içinde AI bölümü + presetler (*Tam Ajantik / Yarı Ajantik / Minimum Ajan*)
-- [ ] Kalan %90'lık özellik vizyonunun soru-cevapla çıkarılıp dokümante edilmesi
-- [x] Teknoloji yığınının kesinleştirilmesi (Python 3 stdlib + GTK4/Libadwaita)
-- [x] Güvenlik ve izin modelinin (kademeli onay + `SUDO_ASKPASS` köprüsü) netleştirilmesi
-- [x] **Eklenti Öncelikli UI Kararı:** Bağımsız OWL uygulamaları yerine mevcut GNOME uygulamalarına eklentiler (GNOME Shell, Nautilus, mevcut Terminalde AI Modu, mevcut GNOME Ayarlar'da "Ayarı Özetle" + AI paneli) yazılması kesinleşti.
-- [ ] Preset özellik matrisinin (*Tam Ajantik / Yarı Ajantik / Minimum Ajan*) belirlenmesi (acelesi yok)
-- [x] GitHub deposunun oluşturulması (`OneWordLinuxProject/OWLOS`)
-- [ ] Açık kaynak lisansının (DFSG/OSI: GPL-3.0 / Apache-2.0 / MIT) seçilip `LICENSE` eklenmesi
+> **Current Status:** Phases 1, 2, and initial Phase 3 packaging/branding/Subiquity/ISO integration are complete (`17/17` tests passing). Live VM validation, Debian source packaging (`lintian`/`autopkgtest`), and expanding desktop workflows are next.
 
 ---
 
-## Faz 1: Çekirdek Servisler (Core Daemons — MVP)
-- [x] `owld` merkezi AI daemon iskeletinin geliştirilmesi
-  - [x] Provider soyutlama katmanı (Yerel: Ollama/llama.cpp, BYOK API, Abonelik/OAuth, Mock)
-  - [x] OWLAI waitlist kaydı ve gelecek kod/kredi aktivasyonu için hazırlık katmanı
-  - [x] Yerel IPC (`0600` Unix Domain Socket JSON-RPC 2.0)
-- [x] `owl-mcpd` dinamik çeviri daemon'ı (v0.1)
-  - [x] İlk çekirdek adaptörler: APT (paket yönetimi), Shell/Komut yürütme, Dosya okuma/özetleme, Temel GSettings/sistem bilgisi
-  - [x] Modüler adaptör yükleme mimarisi (WineHQ benzeri çeviri kuralları)
+## Phase 0: Core Architecture & Standards
+- [x] Project identity: **OWL (OneWordLinux Project)** / **OWLOS (Ubuntu OneWord Remix)**
+- [x] Base OS: **Ubuntu 26.04 LTS** (long-term **Ubuntu Official Flavor** path)
+- [x] Engine freedom: Local (Ollama / llama.cpp), BYOK API, Subscription, and upcoming **OWLAI** (waitlist & credit/subscription code)
+- [x] Dynamic integration model: WineHQ-like **`owl-mcpd`** translation daemon
+- [x] Extension-first desktop policy: native GNOME Shell, Nautilus, Settings, and Terminal integrations (no standalone replacement apps)
+- [x] Tiered security model (`READ_ONLY` / `MUTATING` / `SUDO_REQUIRED`) + isolated `SUDO_ASKPASS` bridge
+- [x] Public GitHub repository (`OneWordLinuxProject/OWLOS`)
+- [ ] Select DFSG/OSI open-source license (`GPL-3.0-or-later` / `Apache-2.0` / `MIT`) and add `LICENSE`
+- [ ] Finalize detailed preset feature matrix (*Minimal Agent* / *Semi-Agentic* / *Full Agentic*)
 
 ---
 
-## Faz 2: Mevcut GNOME Uygulamalarına Eklentiler (Sıfır Ayrı Uygulama)
-- [x] **GNOME Shell Eklentisi (`owl@onewordlinux.org`) (v0.1)**
-  - [x] GNOME Hızlı Ayarlar (Quick Settings) içinde Ajan Modu preset seçimi (*Tam Ajantik / Yarı Ajantik / Minimum Ajan*)
-  - [x] Mevcut GNOME Ayarlar (`gnome-control-center`) penceresi odaktayken üst çubukta otomatik beliren **"🦉 Ayarı Özetle"** butonu
-  - [x] GNOME yerleşik Eklenti Ayarları (`prefs.js`) içinde AI Motoru (Yerel / BYOK / Abonelik / OWLAI Waitlist & Kod) yapılandırması
-- [x] **Mevcut Terminal İçi AI Modu ve Hata Ampulü (`owl_terminal_mode`) (v0.1)**
-  - [x] Mevcut GNOME Terminal / Ptyxis içinde doğrudan çalışan AI Modu (`owl` ve `owl "Firefox kur"`)
-  - [x] Güvenli inline `sudo` şifre köprüsü (`SUDO_ASKPASS` + `0600` Unix soketi, şifre LLM'den ve geçmişten izole)
-  - [x] Hatalı komutlarda 💡 ipucu (`owl-shell-hook.sh`) ve inline **"Çözüm"** akışı (`owl-fix`)
-- [x] **Mevcut Dosyalar (Nautilus) Eklentisi (v0.1)**
-  - [x] Belgeye sağ tık → **"OWL: Özetle"** aksiyonu (`owl_nautilus`)
-  - [x] Hafif Libadwaita özet penceresi (`owl-summarize`)
+## Phase 1: Core Daemons (Completed)
+- [x] `owl_common`: TOML config with `/etc/owl/defaults.toml` fallback, risk classifier, `0600` Unix socket JSON-RPC 2.0
+- [x] `owld`: Central provider-agnostic AI router (Local, BYOK, Subscription, OWLAI waitlist/code, Mock)
+- [x] `owl-mcpd`: Dynamic adapter registry (`apt`, `files`, `system`, `shell`) with injection guards and approval enforcement
 
 ---
 
-## Faz 3: Kurulum (Subiquity), Plymouth Markalaması ve Ubuntu 26.04.1 Paketleme
-- [x] `owlos-desktop_0.1.0_all.deb` paket derleyicisinin ve `update-alternatives` / `prerm` geri alma kurallarının hazırlanması
-- [x] **`OWL-LOGO.svg` Markalaması ve Plymouth Açılış Teması (`owlos`)**
-  - [x] Şeffaf dairesel rozetli PNG/sprite üreteci (`packaging/branding/generate-assets.py`)
-  - [x] Obsidyen + `#D47131` Plymouth açılış teması + LUKS şifre desteği
-- [x] **Subiquity (Ubuntu Desktop Installer) Özelleştirmesi (Çatallamadan)**
-  - [x] Resmi `/usr/share/desktop-provision/whitelabel.yaml` ve OWLOS kurulum slaytları
-  - [x] `/casper/install-sources.yaml` içinde 3 preset (*Minimum Ajan* varsayılan, *Yarı Ajantik*, *Tam Ajantik*)
-  - [x] İlk açılışta tek tek özellik ve AI motoru seçimi (`owl-ai-setup`)
-- [x] Ubuntu 26.04.1 katmanlı ISO entegrasyon hattının yazılması (`packaging/iso/build-owlos-iso.sh`)
-- [ ] Üretilen `owlos-26.04.1-desktop-amd64.iso` dosyasının VM'de (QEMU/KVM) uçtan uca kurulum ve kullanım testleri
-- [ ] Debian source package (`debian/control`, `debian/rules`, DEP-5 `debian/copyright`, `lintian`, `autopkgtest`) dönüşümü
+## Phase 2: Native GNOME Extensions (Completed)
+- [x] **GNOME Shell Extension (`owl@onewordlinux.org`)**
+  - [x] Native Quick Settings toggle & preset switcher (*Minimal Agent* / *Semi-Agentic* / *Full Agentic*)
+  - [x] Contextual **"🦉 Summarize Setting"** top-bar action when GNOME Settings is focused
+  - [x] Native GNOME Extension Preferences (`prefs.js`) for AI Engine & OWLAI setup
+- [x] **Existing Terminal AI Mode & Error Lightbulb (`owl_terminal_mode`)**
+  - [x] Inline `owl` / `owl "install firefox"` natural-language mode inside GNOME Terminal / Ptyxis
+  - [x] Isolated `0600` `SUDO_ASKPASS` password bridge
+  - [x] Bash/Zsh error hook (`owl-shell-hook.sh`) + `owl-fix` lightbulb solution flow
+- [x] **GNOME Files (Nautilus) Extension (`owl_nautilus`)**
+  - [x] Right-click **"OWL: Summarize"** context menu item + Libadwaita summary dialog
 
 ---
 
-## Faz 4: Ekosistem, OWLAI ve Official Flavor Yolu
-- [ ] `owl-mcpd` adaptör kütüphanesinin genişletilmesi (tarayıcı, ofis, medya, sistem ayarları vb.)
-- [ ] Üçüncü parti geliştiriciler için adaptör yazım rehberi ve SDK
-- [ ] **OWLAI** platformunun yayına alınması (kredi/abonelik kodu ile doğrudan aktivasyon)
-- [ ] Topluluk oluşturma, dokümantasyon, güvenlik denetimi
-- [ ] **Ubuntu Official Flavor** başvuru kriterlerine uyum ve değerlendirme süreci
+## Phase 3: Subiquity, Plymouth Branding & Ubuntu 26.04.1 ISO
+- [x] `owlos-desktop_0.1.0_all.deb` packaging with `update-alternatives` and clean `prerm` rollback
+- [x] **`OWL-LOGO.svg` Branding & Plymouth Boot Splash (`owlos`)**
+  - [x] Automated PNG & Plymouth sprite generator (`packaging/branding/generate-assets.py`)
+  - [x] Obsidian + `#D47131` Plymouth splash with LUKS passphrase dialog
+- [x] **Non-Forking Subiquity Customization**
+  - [x] `/usr/share/desktop-provision/whitelabel.yaml` & OWLOS installation slides
+  - [x] `/casper/install-sources.yaml` with 3 presets (*Minimal Agent* default, *Semi-Agentic*, *Full Agentic*)
+  - [x] First-boot granular module & engine setup companion (`owl-ai-setup`)
+- [x] Layered Ubuntu 26.04.1 ISO builder (`packaging/iso/build-owlos-iso.sh`)
+- [ ] End-to-end QEMU/KVM live boot, installation, and upgrade testing
+- [ ] Debian source packages (`debian/control`, `debian/rules`, DEP-5 `debian/copyright`, `lintian`, `autopkgtest`)
+
+---
+
+## Phase 4: Ecosystem, OWLAI & Official Ubuntu Flavor
+- [ ] Expand `owl-mcpd` adapters (browser, office, media/MPRIS, network, accessibility)
+- [ ] Adapter SDK & developer documentation for third-party Linux apps
+- [ ] Launch **OWLAI** platform (direct subscription/credit code activation inside OWLOS)
+- [ ] Germinate Seed repository & Launchpad/`cdimage` pipeline integration
+- [ ] Community testing, security audit, and **Ubuntu Official Flavor** application
