@@ -1,9 +1,8 @@
 """OWLOS First-Boot / Installer Companion AI Setup Wizard (GTK4 / Libadwaita).
 
 Runs once after Subiquity installation (or on demand via `owl-ai-setup`) so users can
-fine-tune individual AI modules on top of their Subiquity preset (Tam Ajantik / Yarı
-Ajantik / Minimum Ajan) and pick their AI engine (Local / BYOK / Subscription / OWLAI).
-Complies with Section 6.5 (opt-in privacy: zero cloud calls without explicit choice).
+fine-tune individual AI modules on top of their Subiquity preset (Minimal Agent /
+Semi-Agentic / Full Agentic) and choose their AI engine (Local / BYOK / Subscription / OWLAI).
 """
 
 from __future__ import annotations
@@ -22,23 +21,23 @@ from owl_common.ipc import get_socket_path, rpc_call
 
 
 PRESETS = [
-    ("minimal_agent", "Minimum Ajan (Gizlilik Öncelikli / Varsayılan)"),
-    ("semi_agentic", "Yarı Ajantik (Önerilen)"),
-    ("full_agentic", "Tam Ajantik"),
+    ("minimal_agent", "Minimal Agent (Privacy-First / Default)"),
+    ("semi_agentic", "Semi-Agentic (Recommended)"),
+    ("full_agentic", "Full Agentic"),
 ]
 
 PROVIDERS = [
-    ("local", "Yerel Model (Ollama / llama.cpp — Tam Gizlilik)"),
-    ("byok", "Kendi API Anahtarım (BYOK: OpenAI / Gemini / Anthropic)"),
-    ("subscription", "Mevcut Aboneliğim"),
-    ("owlai", "OWLAI (Waitlist'e Kaydol / Erişim Kodu Gir)"),
-    ("mock", "Şimdilik Pasif / Çevrimdışı Demo"),
+    ("local", "Local Model (Ollama / llama.cpp — Full Privacy)"),
+    ("byok", "Bring Your Own API Key (OpenAI / Gemini / Anthropic)"),
+    ("subscription", "Existing Subscription"),
+    ("owlai", "OWLAI (Join Waitlist / Enter Access Code)"),
+    ("mock", "Passive / Offline Demo"),
 ]
 
 
 class OwlAiSetupWindow(Adw.ApplicationWindow):
     def __init__(self, app: Adw.Application) -> None:
-        super().__init__(application=app, title="OWLOS — AI Yapılandırması")
+        super().__init__(application=app, title="OWLOS — AI Setup")
         self.set_default_size(620, 620)
         self.cfg: OwlConfig = load_config()
 
@@ -54,7 +53,6 @@ class OwlAiSetupWindow(Adw.ApplicationWindow):
         body.set_margin_start(20)
         body.set_margin_end(20)
 
-        # OWL-LOGO emblem header
         logo_paths = [
             Path("/usr/share/pixmaps/owlos-logo-256.png"),
             Path("/usr/share/pixmaps/owlos-logo.svg"),
@@ -68,22 +66,21 @@ class OwlAiSetupWindow(Adw.ApplicationWindow):
                 body.append(pic)
                 break
 
-        heading = Gtk.Label(label="OWLOS AI Özelliklerini Özelleştirin")
+        heading = Gtk.Label(label="Customize OWLOS AI Features")
         heading.add_css_class("title-2")
         body.append(heading)
 
         sub = Gtk.Label(
-            label="Hazır bir preset seçin veya istediğiniz AI modüllerini tek tek açıp kapatın. "
-            "Açık onayınız olmadan buluta hiçbir veri gönderilmez.",
+            label="Pick a preset or toggle individual AI modules below. "
+            "No data leaves your machine without your explicit opt-in.",
             wrap=True,
             justify=Gtk.Justification.CENTER,
         )
         sub.add_css_class("dim-label")
         body.append(sub)
 
-        # Preset selection
-        preset_grp = Adw.PreferencesGroup(title="1. Ajan Seviyesi (Preset)")
-        self.preset_combo = Adw.ComboRow(title="Hazır Preset")
+        preset_grp = Adw.PreferencesGroup(title="1. Agent Preset")
+        self.preset_combo = Adw.ComboRow(title="Preset")
         self.preset_combo.set_model(Gtk.StringList.new([lbl for _, lbl in PRESETS]))
         pkeys = [k for k, _ in PRESETS]
         self.preset_combo.set_selected(pkeys.index(self.cfg.agent.preset) if self.cfg.agent.preset in pkeys else 0)
@@ -91,41 +88,38 @@ class OwlAiSetupWindow(Adw.ApplicationWindow):
         preset_grp.add(self.preset_combo)
         body.append(preset_grp)
 
-        # Per-feature toggles
-        mod_grp = Adw.PreferencesGroup(title="2. Özellik Bazlı Özelleştirme")
-        self.sw_nautilus = Adw.SwitchRow(title="Dosyalar (Nautilus) Sağ Tık: Özetle")
+        mod_grp = Adw.PreferencesGroup(title="2. Per-Module Customization")
+        self.sw_nautilus = Adw.SwitchRow(title="GNOME Files (Nautilus) Right-Click: Summarize")
         self.sw_nautilus.set_active(self.cfg.agent.nautilus_actions)
-        self.sw_term = Adw.SwitchRow(title="Terminal AI Modu ve 💡 Hata Ampulü")
+        self.sw_term = Adw.SwitchRow(title="Terminal AI Mode & 💡 Error Lightbulb")
         self.sw_term.set_active(self.cfg.agent.terminal_lightbulb)
-        self.sw_settings = Adw.SwitchRow(title="GNOME Ayarlar 'Ayarı Özetle' & Hızlı Ayarlar")
+        self.sw_settings = Adw.SwitchRow(title="GNOME Settings 'Summarize Setting' & Quick Settings")
         self.sw_settings.set_active(self.cfg.agent.chat_terminal)
-        self.sw_mcpd = Adw.SwitchRow(title="owl-mcpd Dinamik Uygulama Çeviri Katmanı")
+        self.sw_mcpd = Adw.SwitchRow(title="owl-mcpd Dynamic Application Translation Layer")
         self.sw_mcpd.set_active(self.cfg.agent.mcp_daemon)
         for sw in (self.sw_nautilus, self.sw_term, self.sw_settings, self.sw_mcpd):
             mod_grp.add(sw)
         body.append(mod_grp)
 
-        # AI Engine selection
-        eng_grp = Adw.PreferencesGroup(title="3. AI Motoru Seçimi")
-        self.prov_combo = Adw.ComboRow(title="Motor")
+        eng_grp = Adw.PreferencesGroup(title="3. AI Engine")
+        self.prov_combo = Adw.ComboRow(title="Engine")
         self.prov_combo.set_model(Gtk.StringList.new([lbl for _, lbl in PROVIDERS]))
         klist = [k for k, _ in PROVIDERS]
         self.prov_combo.set_selected(klist.index(self.cfg.provider.kind) if self.cfg.provider.kind in klist else 0)
         eng_grp.add(self.prov_combo)
 
-        self.owlai_email = Adw.EntryRow(title="OWLAI Waitlist E-posta (İsteğe Bağlı)")
+        self.owlai_email = Adw.EntryRow(title="OWLAI Waitlist Email (Optional)")
         self.owlai_email.set_text(self.cfg.provider.owlai_waitlist_email)
         eng_grp.add(self.owlai_email)
 
-        self.owlai_code = Adw.PasswordEntryRow(title="OWLAI Kredi / Abonelik Kodu (OWL-XXXX-XXXX)")
+        self.owlai_code = Adw.PasswordEntryRow(title="OWLAI Credit / Subscription Code (OWL-XXXX-XXXX)")
         self.owlai_code.set_text(self.cfg.provider.owlai_access_code)
         eng_grp.add(self.owlai_code)
         body.append(eng_grp)
 
-        # Finish button
         btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         btn_row.set_halign(Gtk.Align.END)
-        finish_btn = Gtk.Button(label="Kurulumu Tamamla ve Uygula")
+        finish_btn = Gtk.Button(label="Finish & Apply")
         finish_btn.add_css_class("suggested-action")
         finish_btn.add_css_class("pill")
         finish_btn.connect("clicked", self._on_finish)
