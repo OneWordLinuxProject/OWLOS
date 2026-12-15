@@ -28,7 +28,7 @@ def test_gnome_shell_extension_metadata_and_files() -> None:
 
 
 def test_nautilus_uri_decoding() -> None:
-    assert nautilus_ext.uri_to_local_path("file:///home/akay/Belge%201.pdf") == "/home/akay/Belge 1.pdf"
+    assert nautilus_ext.uri_to_local_path("file:///home/user/Document%201.pdf") == "/home/user/Document 1.pdf"
     assert nautilus_ext.uri_to_local_path("https://example.com/test") is None
 
 

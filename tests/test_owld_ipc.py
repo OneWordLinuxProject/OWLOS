@@ -28,8 +28,8 @@ def test_owld_and_mcpd_end_to_end(tmp_path: Path) -> None:
             assert status["service"] == "owld"
             assert status["mcpd_connected"] is True
 
-            # 2. Chat-Terminal: "Firefox kur" -> SUDO_REQUIRED, requires approval & password
-            plan = await async_rpc_call(owld_sock, "owl.chat_plan", {"message": "Firefox kur"})
+            # 2. Terminal AI Mode: "install firefox" -> SUDO_REQUIRED, requires approval & password
+            plan = await async_rpc_call(owld_sock, "owl.chat_plan", {"message": "install firefox"})
             assert plan["auto_executed"] is False
             assert plan["action"]["tool_name"] == "apt.install"
             assert plan["action"]["risk_tier"] == "sudo_required"
@@ -37,24 +37,24 @@ def test_owld_and_mcpd_end_to_end(tmp_path: Path) -> None:
             assert plan["action"]["requires_password"] is True
             assert plan["action"]["shell_command"] == "sudo apt-get install -y firefox"
 
-            # 3. Read-only intent: "sistem bilgisi" -> auto-executes
-            sys_plan = await async_rpc_call(owld_sock, "owl.chat_plan", {"message": "sistem bilgisi"})
+            # 3. Read-only intent: "system info" -> auto-executes
+            sys_plan = await async_rpc_call(owld_sock, "owl.chat_plan", {"message": "system info"})
             assert sys_plan["auto_executed"] is True
             assert sys_plan["execution"]["status"] == "ok"
             assert "kernel" in sys_plan["execution"]["result"]
 
             # 4. Nautilus right-click summarize
-            sample = tmp_path / "notlar.md"
-            sample.write_text("OWLOS Ubuntu 26.04 tabanlı ajan odaklı bir Linux dağıtımıdır.", encoding="utf-8")
+            sample = tmp_path / "notes.md"
+            sample.write_text("OWLOS is an Ubuntu 26.04 LTS distribution with native GNOME AI extensions.", encoding="utf-8")
             summary = await async_rpc_call(owld_sock, "owl.summarize_file", {"path": str(sample)})
-            assert "Belge Özeti" in summary["summary"]
+            assert "Summary" in summary["summary"]
 
-            # 4b. GNOME Settings contextual 'Ayarı Özetle'
+            # 4b. GNOME Settings contextual 'Summarize Setting'
             setting_sum = await async_rpc_call(
-                owld_sock, "owl.summarize_setting", {"title": "Güç — Ayarlar"}
+                owld_sock, "owl.summarize_setting", {"title": "Power — Settings"}
             )
-            assert setting_sum["title"] == "Güç — Ayarlar"
-            assert "Belge Özeti" in setting_sum["summary"]
+            assert setting_sum["title"] == "Power — Settings"
+            assert "Summary" in setting_sum["summary"]
 
             # 5. Terminal lightbulb error diagnosis
             diag = await async_rpc_call(
@@ -78,7 +78,7 @@ def test_owld_and_mcpd_end_to_end(tmp_path: Path) -> None:
 
 def test_owlai_waitlist_and_code_validation() -> None:
     prov = OWLAIProvider(ProviderConfig(kind="owlai", owlai_waitlist_email="dev@owl.org"))
-    res = prov.complete("sys", "merhaba")
+    res = prov.complete("sys", "hello")
     assert "waitlist" in res.text.lower()
     assert "dev@owl.org" in res.text
     assert is_valid_owlai_code("OWL-AB12-CD34") is True

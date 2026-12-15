@@ -22,12 +22,12 @@ def test_apt_install_translation_and_injection_guard() -> None:
 def test_files_adapter_reads_text_and_blocks_binary(tmp_path: Path) -> None:
     reg = AdapterRegistry()
     text_file = tmp_path / "doc.md"
-    text_file.write_text("# OWLOS\nTek kelimeyle Linux deneyimi.", encoding="utf-8")
+    text_file.write_text("# OWLOS\nOne-word Linux desktop experience.", encoding="utf-8")
 
     action = reg.translate("files.read_text", {"path": str(text_file)})
     assert action.risk_tier == RiskTier.READ_ONLY
     assert action.direct_result is not None
-    assert "Tek kelimeyle" in action.direct_result["content"]
+    assert "One-word" in action.direct_result["content"]
 
     bin_file = tmp_path / "bin.dat"
     bin_file.write_bytes(b"\x00\x01\x02binary")

@@ -28,7 +28,6 @@ def test_subiquity_whitelabel_and_slides_compliance() -> None:
     wl = (ROOT / "packaging" / "subiquity" / "whitelabel.yaml").read_text(encoding="utf-8")
     assert "OWLOS (Ubuntu OneWord Remix)" in wl
     assert "#D47131" in wl
-    # Section 6.1: no Circle of Friends or unauthorized plain "Ubuntu OneWord"
     assert "circle of friends" not in wl.lower()
 
     slides_dir = ROOT / "packaging" / "subiquity" / "slides"
@@ -58,9 +57,9 @@ def test_subiquity_install_sources_generator(tmp_path: Path) -> None:
     )
     assert res.returncode == 0, res.stderr
     text = out_yaml.read_text(encoding="utf-8")
-    assert "OWLOS — Minimum Ajan" in text
-    assert "OWLOS — Yarı Ajantik" in text
-    assert "OWLOS — Tam Ajantik" in text
+    assert "OWLOS — Minimal Agent" in text
+    assert "OWLOS — Semi-Agentic" in text
+    assert "OWLOS — Full Agentic" in text
     assert "minimal.standard.owlos-full.squashfs" in text
 
 
