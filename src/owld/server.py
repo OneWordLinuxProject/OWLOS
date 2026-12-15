@@ -61,7 +61,7 @@ class OwldServer:
     async def _handle_summarize_file(self, params: dict[str, Any]) -> dict[str, Any]:
         file_path = params.get("path")
         if not isinstance(file_path, str) or not file_path.strip():
-            raise RpcError(-32602, "Dosya yolu ('path') gerekli")
+            raise RpcError(-32602, "File path ('path') is required")
 
         read_resp = await async_rpc_call(
             self.mcpd_socket_path,
@@ -72,7 +72,7 @@ class OwldServer:
         content = file_info.get("content", "")
         ai_res = await asyncio.to_thread(
             self.provider.complete,
-            "ÖZETLE: Kullanıcının seçtiği belgeyi kısa, maddeli ve anlaşılır Türkçe ile özetle.",
+            "SUMMARIZE: Summarize the selected document clearly and concisely in bullet points.",
             content,
         )
         return {
@@ -86,11 +86,11 @@ class OwldServer:
     async def _handle_summarize_setting(self, params: dict[str, Any]) -> dict[str, Any]:
         title = str(params.get("title", "")).strip()
         if not title:
-            raise RpcError(-32602, "Ayar başlığı ('title') gerekli")
+            raise RpcError(-32602, "Setting title ('title') is required")
         ai_res = await asyncio.to_thread(
             self.provider.complete,
-            "ÖZETLE: Kullanıcının şu an açık olan GNOME Ayarlar bölümünü kısa ve anlaşılır Türkçe ile özetle; ne işe yaradığını ve en sık kullanılan seçenekleri belirt.",
-            f"GNOME Ayarlar Penceresi: {title}",
+            "SUMMARIZE: Briefly explain what this GNOME Settings section controls and its most useful options.",
+            f"GNOME Settings Window: {title}",
         )
         return {
             "title": title,
@@ -103,12 +103,12 @@ class OwldServer:
         exit_code = int(params.get("exit_code", 1))
         stderr = str(params.get("stderr", "")).strip()
         if not command:
-            raise RpcError(-32602, "Başarısız komut ('command') gerekli")
+            raise RpcError(-32602, "Failed command ('command') is required")
 
-        prompt = f"Komut: {command}\nÇıkış Kodu: {exit_code}\nHata Çıktısı:\n{stderr}"
+        prompt = f"Command: {command}\nExit Code: {exit_code}\nError Output:\n{stderr}"
         ai_res = await asyncio.to_thread(
             self.provider.complete,
-            "TERMINAL_ERROR: Linux terminal hatasını kısa Türkçe ile açıkla ve varsa tek komutluk çözüm öner.",
+            "TERMINAL_ERROR: Explain this Linux terminal error concisely and suggest a single-command fix if applicable.",
             prompt,
         )
         suggested = ai_res.suggested_command
@@ -127,7 +127,7 @@ class OwldServer:
     async def _handle_chat_plan(self, params: dict[str, Any]) -> dict[str, Any]:
         message = str(params.get("message", "")).strip()
         if not message:
-            raise RpcError(-32602, "Boş mesaj gönderilemez")
+            raise RpcError(-32602, "Message cannot be empty")
 
         tools_resp = await async_rpc_call(self.mcpd_socket_path, "tools/list", {})
         tools = tools_resp.get("tools", [])
@@ -148,7 +148,6 @@ class OwldServer:
         )
         action = translated["action"]
 
-        # Tiered security: READ_ONLY runs automatically; MUTATING / SUDO_REQUIRED wait for approval
         if not action["requires_approval"]:
             exec_res = await async_rpc_call(
                 self.mcpd_socket_path,
@@ -180,7 +179,7 @@ class OwldServer:
         arguments = params.get("arguments") or {}
         approved = bool(params.get("approved", False))
         if not isinstance(tool_name, str):
-            raise RpcError(-32602, "'tool_name' gerekli")
+            raise RpcError(-32602, "'tool_name' is required")
         return await async_rpc_call(
             self.mcpd_socket_path,
             "tools/call",
