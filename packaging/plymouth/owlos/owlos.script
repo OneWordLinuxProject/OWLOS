@@ -1,0 +1,156 @@
+// OWLOS (OneWordLinuxOS) Plymouth Boot Splash Script
+// Palette harmonized with OWL-LOGO.svg: Obsidian (#121216) & Copper-Orange (#D47131)
+
+Window.SetBackgroundTopColor(0.071, 0.071, 0.086);
+Window.SetBackgroundBottomColor(0.055, 0.055, 0.070);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+center_x = screen_w / 2;
+center_y = screen_h / 2;
+
+// Centered OWL-LOGO emblem
+logo.image = Image("owl-logo-192.png");
+logo.sprite = Sprite(logo.image);
+logo.x = center_x - logo.image.GetWidth() / 2;
+logo.y = center_y - logo.image.GetHeight() / 2 - 42;
+logo.sprite.SetPosition(logo.x, logo.y, 10);
+
+// Subtle "OWLOS" brand label below logo
+title.image = Image.Text("OWLOS", 0.93, 0.93, 0.95, 1.0, "Ubuntu Bold 18");
+title.sprite = Sprite(title.image);
+title.sprite.SetPosition(
+    center_x - title.image.GetWidth() / 2,
+    logo.y + logo.image.GetHeight() + 18,
+    10
+);
+
+subtitle.image = Image.Text("OneWordLinuxOS", 0.62, 0.62, 0.68, 1.0, "Ubuntu 11");
+subtitle.sprite = Sprite(subtitle.image);
+subtitle.sprite.SetPosition(
+    center_x - subtitle.image.GetWidth() / 2,
+    logo.y + logo.image.GetHeight() + 48,
+    10
+);
+
+// Progress bar
+progress_box.image = Image("progress_box.png");
+progress_box.sprite = Sprite(progress_box.image);
+progress_box.x = center_x - progress_box.image.GetWidth() / 2;
+progress_box.y = logo.y + logo.image.GetHeight() + 86;
+progress_box.sprite.SetPosition(progress_box.x, progress_box.y, 10);
+
+progress_bar.original_image = Image("progress_bar.png");
+progress_bar.sprite = Sprite();
+progress_bar.sprite.SetPosition(progress_box.x, progress_box.y, 11);
+
+// Status message line
+message.sprite = Sprite();
+message.sprite.SetPosition(center_x, progress_box.y + 28, 10);
+
+// Animation state (gentle logo pulse + smooth progress bar)
+tick = 0;
+last_progress = 0.0;
+
+fun refresh_callback() {
+    tick++;
+    // Subtle breathing opacity between 0.88 and 1.0
+    pulse = 0.94 + 0.06 * Math.Sin(tick * 0.06);
+    logo.sprite.SetOpacity(pulse);
+
+    // If boot progress hasn't started reporting yet, render a gentle animated bar
+    if (last_progress <= 0.02) {
+        w = progress_bar.original_image.GetWidth();
+        h = progress_bar.original_image.GetHeight();
+        span = Math.Int(w * 0.30);
+        travel = w - span;
+        pos = Math.Int(((Math.Sin(tick * 0.07) + 1.0) / 2.0) * travel);
+        bar_img = progress_bar.original_image.Scale(span, h);
+        progress_bar.sprite.SetImage(bar_img);
+        progress_bar.sprite.SetPosition(progress_box.x + pos, progress_box.y, 11);
+    }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun progress_callback(duration, progress) {
+    last_progress = progress;
+    if (progress > 0.02) {
+        w = Math.Int(progress_bar.original_image.GetWidth() * progress);
+        if (w < 6) w = 6;
+        h = progress_bar.original_image.GetHeight();
+        progress_bar.sprite.SetImage(progress_bar.original_image.Scale(w, h));
+        progress_bar.sprite.SetPosition(progress_box.x, progress_box.y, 11);
+    }
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+// LUKS / Disk Encryption Password Dialog
+global.dialog;
+
+fun dialog_setup() {
+    local.entry;
+    entry.image = Image("entry.png");
+    entry.sprite = Sprite(entry.image);
+    entry.x = center_x - entry.image.GetWidth() / 2;
+    entry.y = progress_box.y + 32;
+    entry.sprite.SetPosition(entry.x, entry.y, 20);
+
+    global.dialog.entry = entry;
+    global.dialog.bullet_image = Image("bullet.png");
+    global.dialog.bullets = [];
+    global.dialog.prompt_sprite = Sprite();
+}
+
+fun dialog_opacity(opacity) {
+    if (!global.dialog) return;
+    global.dialog.entry.sprite.SetOpacity(opacity);
+    global.dialog.prompt_sprite.SetOpacity(opacity);
+    for (i = 0; global.dialog.bullets[i]; i++) {
+        global.dialog.bullets[i].sprite.SetOpacity(opacity);
+    }
+}
+
+fun display_normal_callback() {
+    dialog_opacity(0);
+}
+
+fun display_password_callback(prompt, bullets) {
+    if (!global.dialog) dialog_setup();
+    dialog_opacity(1);
+
+    prompt_img = Image.Text(prompt, 0.90, 0.90, 0.93, 1.0, "Ubuntu 11");
+    global.dialog.prompt_sprite.SetImage(prompt_img);
+    global.dialog.prompt_sprite.SetPosition(
+        center_x - prompt_img.GetWidth() / 2,
+        global.dialog.entry.y - 26,
+        21
+    );
+
+    max_bullets = 24;
+    if (bullets > max_bullets) bullets = max_bullets;
+    for (i = 0; global.dialog.bullets[i] || i < bullets; i++) {
+        if (!global.dialog.bullets[i]) {
+            global.dialog.bullets[i].sprite = Sprite(global.dialog.bullet_image);
+            global.dialog.bullets[i].sprite.SetPosition(
+                global.dialog.entry.x + 14 + i * 12,
+                global.dialog.entry.y + (global.dialog.entry.image.GetHeight() - global.dialog.bullet_image.GetHeight()) / 2,
+                22
+            );
+        }
+        if (i < bullets) {
+            global.dialog.bullets[i].sprite.SetOpacity(1);
+        } else {
+            global.dialog.bullets[i].sprite.SetOpacity(0);
+        }
+    }
+}
+
+fun message_callback(text) {
+    msg_img = Image.Text(text, 0.72, 0.72, 0.78, 1.0, "Ubuntu 10");
+    message.sprite.SetImage(msg_img);
+    message.sprite.SetPosition(center_x - msg_img.GetWidth() / 2, progress_box.y + 24, 10);
+}
+
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetMessageFunction(message_callback);
