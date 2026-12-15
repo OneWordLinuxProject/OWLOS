@@ -16,19 +16,19 @@ def main() -> None:
     parser.add_argument(
         "--preset",
         choices=["full_agentic", "semi_agentic", "minimal_agent"],
-        default="semi_agentic",
+        default="minimal_agent",
     )
     parser.add_argument(
         "--target",
         default="/etc/owl/defaults.toml",
-        help="Hedef yapılandırma dosyası",
+        help="Target configuration file path",
     )
     args = parser.parse_args()
 
     cfg = OwlConfig()
     cfg.apply_preset(args.preset)
     out = save_config(cfg, Path(args.target))
-    print(f"[OWLOS] Preset '{args.preset}' yazıldı: {out}")
+    print(f"[OWLOS] Applied preset '{args.preset}' to {out}")
 
 
 if __name__ == "__main__":

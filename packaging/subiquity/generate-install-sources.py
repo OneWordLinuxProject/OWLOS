@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Customize Ubuntu 26.04.1 /casper/install-sources.yaml for OWLOS AI Presets.
 
-Zero external dependencies (updates the structured YAML safely without requiring PyYAML
-on the host, while preserving Ubuntu's exact fsimage-layered IDs, preinstalled_langs,
-and enhanced-secureboot variations).
+Zero external dependencies: renders valid version 2 Subiquity install-sources.yaml
+while preserving Ubuntu's fsimage-layered IDs, preinstalled_langs, and Secure Boot
+variations. Defaults to 'Minimal Agent' (opt-in privacy).
 """
 
 from __future__ import annotations
@@ -20,10 +20,6 @@ def build_owlos_install_sources(
     standard_esb_size: int | None = None,
     kernel_default: str = "linux-generic-hwe-24.04",
 ) -> str:
-    """Render Ubuntu 26.04.1 Subiquity install-sources.yaml (version 2) with OWLOS AI Presets.
-
-    Default is 'Minimum Ajan' (Section 6.5 opt-in privacy compliance).
-    """
     m_esb = minimal_esb_size or minimal_size
     s_esb = standard_esb_size or standard_size
 
@@ -36,13 +32,11 @@ def build_owlos_install_sources(
 sources:
 - default: true
   description:
-    en: Minimal Ubuntu 26.04 LTS with OWLOS Minimum Agent preset (privacy-first, opt-in local AI helpers).
-    tr: Gizlilik öncelikli OWLOS Minimum Ajan preset'i (yerel ve isteğe bağlı temel AI yardımcıları).
+    en: Minimal Ubuntu 26.04 LTS desktop with OWLOS Minimal Agent preset (privacy-first, opt-in local helpers).
   id: ubuntu-desktop-minimal
   locale_support: langpack
   name:
-    en: OWLOS — Minimum Ajan (Gizlilik Öncelikli)
-    tr: OWLOS — Minimum Ajan (Gizlilik Öncelikli)
+    en: OWLOS — Minimal Agent (Privacy-First)
   path: minimal.squashfs
   preinstalled_langs:
 {langs_block}
@@ -59,13 +53,11 @@ sources:
       snapd_system_label: enhanced-secureboot-desktop
 - default: false
   description:
-    en: Full Ubuntu 26.04 LTS GNOME Desktop with OWLOS Semi-Agentic preset (Nautilus, Settings & Terminal AI extensions + owl-mcpd).
-    tr: Önerilen OWLOS Yarı Ajantik deneyimi (Dosyalar, Ayarlar, Terminal AI eklentileri + owl-mcpd + kademeli onay).
+    en: Full Ubuntu 26.04 LTS GNOME desktop with OWLOS Semi-Agentic preset (Nautilus, Settings & Terminal AI extensions + owl-mcpd).
   id: ubuntu-desktop
   locale_support: langpack
   name:
-    en: OWLOS — Yarı Ajantik (Önerilen)
-    tr: OWLOS — Yarı Ajantik (Önerilen)
+    en: OWLOS — Semi-Agentic (Recommended)
   path: minimal.standard.squashfs
   preinstalled_langs:
 {langs_block}
@@ -82,13 +74,11 @@ sources:
       size: {standard_size}
 - default: false
   description:
-    en: Full Ubuntu 26.04 LTS GNOME Desktop with OWLOS Full Agentic preset (all native GNOME AI modules enabled).
-    tr: Tüm OWLOS yerel GNOME AI modüllerinin açık olduğu Tam Ajantik masaüstü deneyimi.
+    en: Full Ubuntu 26.04 LTS GNOME desktop with OWLOS Full Agentic preset (all native GNOME AI modules enabled).
   id: owlos-full-agentic
   locale_support: langpack
   name:
-    en: OWLOS — Tam Ajantik
-    tr: OWLOS — Tam Ajantik
+    en: OWLOS — Full Agentic
   path: minimal.standard.owlos-full.squashfs
   preinstalled_langs: []
   size: {full_size}
@@ -124,7 +114,6 @@ def main() -> None:
     min_esb_sz = _read_size("minimal.enhanced-secureboot", min_sz)
     std_esb_sz = _read_size("minimal.standard.enhanced-secureboot", std_sz)
 
-    # Preserve original kernel default if present in existing install-sources.yaml
     kernel_default = "linux-generic-hwe-24.04"
     existing = casper / "install-sources.yaml"
     if existing.exists():

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=OWLOS AI İlk Yapılandırma
-Comment=Subiquity kurulumu sonrası OWLOS AI preset ve motor seçimi
+Name=OWLOS AI First-Boot Setup
+Comment=Configure OWLOS AI preset, individual modules, and AI engine after installation
 Exec=/usr/bin/owl-ai-setup --first-boot
 Icon=owlos-logo
 OnlyShowIn=GNOME;
