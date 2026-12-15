@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from typing import Any
-import urllib.error
 import urllib.request
 
 from owl_common.config import ProviderConfig
@@ -24,7 +23,7 @@ def _http_post_json(
 
 
 def _extract_tool_json(text: str) -> tuple[str, ToolCallIntent | None]:
-    """Parse optional fenced JSON tool call block from LLM output."""
+    """Parse optional JSON tool call block from model output."""
     stripped = text.strip()
     start = stripped.find("{")
     end = stripped.rfind("}")
@@ -33,7 +32,7 @@ def _extract_tool_json(text: str) -> tuple[str, ToolCallIntent | None]:
         try:
             obj = json.loads(candidate)
             if isinstance(obj, dict) and isinstance(obj.get("tool"), str):
-                reply = str(obj.get("reply", "")).strip() or "İşlem hazırlandı."
+                reply = str(obj.get("reply", "")).strip() or "Action prepared."
                 args = obj.get("arguments")
                 if not isinstance(args, dict):
                     args = {}
@@ -89,9 +88,9 @@ class LocalProvider(AIProvider):
             ensure_ascii=False,
         )
         system_prompt = (
-            "Sen OWLOS işletim sistemi ajanısın. Kullanıcının isteği bir sistem aracı gerektiriyorsa "
-            'yalnızca şu JSON formatında yanıt ver: {"reply": "kısa Türkçe açıklama", "tool": "araç.adı", "arguments": {...}}. '
-            f"Araç gerekmiyorsa düz Türkçe yanıt ver. Mevcut araçlar: {tool_summary}"
+            "You are the OWLOS system assistant. If the user's request requires a system tool, "
+            'reply ONLY with JSON: {"reply": "short explanation", "tool": "tool.name", "arguments": {...}}. '
+            f"Otherwise reply in plain text. Available tools: {tool_summary}"
         )
         raw = self.complete(system_prompt, user_message)
         reply, tool_call = _extract_tool_json(raw.text)

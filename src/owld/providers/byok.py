@@ -21,7 +21,7 @@ class BYOKProvider(AIProvider):
     def _ensure_key(self) -> str:
         key = self.cfg.byok_api_key.strip()
         if not key:
-            raise ValueError("BYOK seçili ancak API anahtarı girilmemiş. Lütfen OWL Ayarlar'dan ekleyin.")
+            raise ValueError("BYOK is selected but no API key is configured. Add one in OWLOS Extension Preferences.")
         return key
 
     def complete(self, system_prompt: str, user_prompt: str) -> AIResponse:
@@ -57,7 +57,6 @@ class BYOKProvider(AIProvider):
             text = res["content"][0]["text"]
             return AIResponse(text=text.strip(), provider_name=f"byok:anthropic:{model}")
 
-        # Default: OpenAI / OpenAI-compatible
         base = self.cfg.byok_base_url.rstrip("/") or "https://api.openai.com/v1"
         res = _http_post_json(
             f"{base}/chat/completions",
@@ -81,9 +80,9 @@ class BYOKProvider(AIProvider):
             ensure_ascii=False,
         )
         system_prompt = (
-            "Sen OWLOS işletim sistemi ajanısın. Kullanıcının isteği bir sistem aracı gerektiriyorsa "
-            'yalnızca şu JSON formatında yanıt ver: {"reply": "kısa Türkçe açıklama", "tool": "araç.adı", "arguments": {...}}. '
-            f"Araç gerekmiyorsa düz Türkçe yanıt ver. Mevcut araçlar: {tool_summary}"
+            "You are the OWLOS system assistant. If the user's request requires a system tool, "
+            'reply ONLY with JSON: {"reply": "short explanation", "tool": "tool.name", "arguments": {...}}. '
+            f"Otherwise reply in plain text. Available tools: {tool_summary}"
         )
         raw = self.complete(system_prompt, user_message)
         reply, tool_call = _extract_tool_json(raw.text)
@@ -99,7 +98,7 @@ class BYOKProvider(AIProvider):
 
 
 class SubscriptionProvider(AIProvider):
-    """Placeholder hook for user-connected third-party AI subscriptions (OAuth/token)."""
+    """Hook for user-connected third-party AI subscriptions (OAuth/token)."""
 
     name = "subscription"
 
@@ -108,10 +107,7 @@ class SubscriptionProvider(AIProvider):
 
     def complete(self, system_prompt: str, user_prompt: str) -> AIResponse:
         if not self.cfg.subscription_token.strip():
-            raise ValueError(
-                "Abonelik bağlantısı henüz yapılandırılmamış. OWL Ayarlar'dan oturum açın."
-            )
-        # Uses OpenAI-compatible bearer token flow when configured
+            raise ValueError("Subscription token is not configured. Connect your account in OWLOS Extension Preferences.")
         proxy_cfg = ProviderConfig(
             kind="byok",
             byok_vendor="openai",
@@ -126,7 +122,7 @@ class SubscriptionProvider(AIProvider):
     def plan_chat(
         self, user_message: str, available_tools: list[dict[str, Any]]
     ) -> AIResponse:
-        raw = self.complete("Sen OWLOS ajanısın.", user_message)
+        raw = self.complete("You are the OWLOS system assistant.", user_message)
         reply, tool_call = _extract_tool_json(raw.text)
         return AIResponse(text=reply, tool_call=tool_call, provider_name=raw.provider_name)
 

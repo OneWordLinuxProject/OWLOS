@@ -30,19 +30,19 @@ class OWLAIProvider(AIProvider):
         if not code:
             email = self.cfg.owlai_waitlist_email.strip()
             waitlist_note = (
-                f"Waitlist kaydınız ({email}) mevcut."
+                f"Your waitlist registration ({email}) is saved."
                 if email
-                else "OWL Ayarlar üzerinden OWLAI waitlist'e kaydolabilirsiniz."
+                else "You can join the OWLAI waitlist in OWLOS Extension Preferences."
             )
             return AIResponse(
                 text=(
-                    f"OWLAI henüz bekleme listesi (waitlist) aşamasında. {waitlist_note} "
-                    "Yayınlandığında abonelik/kredi kodunuzu (OWL-XXXX-XXXX) girerek kullanabilirsiniz."
+                    f"OWLAI is currently in waitlist mode. {waitlist_note} "
+                    "Once launched, enter your subscription or credit code (OWL-XXXX-XXXX) to activate."
                 ),
                 provider_name="owlai:waitlist",
             )
         if not is_valid_owlai_code(code):
-            raise ValueError("Geçersiz OWLAI erişim kodu formatı (beklenen: OWL-XXXX-XXXX)")
+            raise ValueError("Invalid OWLAI access code format (expected: OWL-XXXX-XXXX)")
 
         base = self.cfg.owlai_endpoint.rstrip("/")
         res = _http_post_json(
@@ -62,7 +62,7 @@ class OWLAIProvider(AIProvider):
     def plan_chat(
         self, user_message: str, available_tools: list[dict[str, Any]]
     ) -> AIResponse:
-        raw = self.complete("Sen OWLOS'un yerleşik OWLAI ajanısın.", user_message)
+        raw = self.complete("You are the built-in OWLAI assistant for OWLOS.", user_message)
         reply, tool_call = _extract_tool_json(raw.text)
         return AIResponse(text=reply, tool_call=tool_call, provider_name=raw.provider_name)
 
