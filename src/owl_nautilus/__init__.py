@@ -1,1 +1,1 @@
-"""OWL Nautilus right-click integration ('Özetle' and future one-word file actions)."""
+"""OWL Nautilus right-click integration ('OWL: Summarize' and one-word file actions)."""

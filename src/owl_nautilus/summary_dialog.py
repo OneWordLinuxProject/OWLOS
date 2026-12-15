@@ -22,13 +22,13 @@ def summarize_file_via_owld(file_path: str) -> dict:
 
 class SummaryWindow(Adw.ApplicationWindow):
     def __init__(self, app: Adw.Application, file_path: Path) -> None:
-        super().__init__(application=app, title=f"OWL Özet — {file_path.name}")
+        super().__init__(application=app, title=f"OWL Summary — {file_path.name}")
         self.set_default_size(560, 420)
         self.file_path = file_path
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         header = Adw.HeaderBar()
-        copy_btn = Gtk.Button(label="Kopyala")
+        copy_btn = Gtk.Button(label="Copy")
         copy_btn.connect("clicked", self._on_copy)
         header.pack_end(copy_btn)
         root.append(header)
@@ -39,12 +39,12 @@ class SummaryWindow(Adw.ApplicationWindow):
         content.set_margin_start(14)
         content.set_margin_end(14)
 
-        self.meta_lbl = Gtk.Label(label=f"Belge: {file_path}", xalign=0.0, ellipsize=3)
+        self.meta_lbl = Gtk.Label(label=f"Document: {file_path}", xalign=0.0, ellipsize=3)
         self.meta_lbl.add_css_class("dim-label")
         content.append(self.meta_lbl)
 
         self.buffer = Gtk.TextBuffer()
-        self.buffer.set_text("Belge özetleniyor...")
+        self.buffer.set_text("Summarizing document...")
         view = Gtk.TextView(buffer=self.buffer)
         view.set_editable(False)
         view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
@@ -62,17 +62,17 @@ class SummaryWindow(Adw.ApplicationWindow):
         def _worker() -> None:
             try:
                 res = summarize_file_via_owld(str(self.file_path))
-                summary = res.get("summary", "Özet üretilemedi.")
+                summary = res.get("summary", "Unable to generate summary.")
                 prov = res.get("provider", "unknown")
                 GLib.idle_add(self.buffer.set_text, summary)
                 GLib.idle_add(
                     self.meta_lbl.set_label,
-                    f"Belge: {self.file_path.name}  •  Motor: {prov}",
+                    f"Document: {self.file_path.name}  •  Engine: {prov}",
                 )
             except Exception as exc:
                 GLib.idle_add(
                     self.buffer.set_text,
-                    f"Özetleme sırasında hata oluştu:\n{exc}\n\n`owld` ve `owl-mcpd` servislerinin çalıştığından emin olun.",
+                    f"Error while summarizing:\n{exc}\n\nMake sure `owld` and `owl-mcpd` services are running.",
                 )
 
         threading.Thread(target=_worker, daemon=True).start()
@@ -96,9 +96,9 @@ class OwlSummarizeApp(Adw.Application):
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="OWLOS tek tıkla belge özetleyici")
-    parser.add_argument("path", help="Özetlenecek belgenin yolu")
-    parser.add_argument("--cli", action="store_true", help="GTK penceresi açmadan terminale yazdır")
+    parser = argparse.ArgumentParser(description="OWLOS one-click document summarizer")
+    parser.add_argument("path", help="Path to the document to summarize")
+    parser.add_argument("--cli", action="store_true", help="Print summary to stdout without opening a GTK window")
     args = parser.parse_args(argv)
 
     target = Path(args.path).expanduser().resolve()

@@ -1,4 +1,4 @@
-"""Nautilus (GNOME Files) right-click extension adding 'OWL: Özetle'.
+"""Nautilus (GNOME Files) right-click extension adding 'OWL: Summarize'.
 
 Install path on Ubuntu 26.04:
   ~/.local/share/nautilus-python/extensions/owl_nautilus_ext.py
@@ -34,7 +34,7 @@ def uri_to_local_path(uri: str) -> str | None:
 if NAUTILUS_AVAILABLE:
 
     class OwlNautilusExtension(GObject.GObject, Nautilus.MenuProvider):  # type: ignore[misc]
-        """Adds right-click 'OWL: Özetle' action on files in GNOME Files."""
+        """Adds right-click 'OWL: Summarize' action on files in GNOME Files."""
 
         def get_file_items(self, files: list) -> list:
             if len(files) != 1:
@@ -48,8 +48,8 @@ if NAUTILUS_AVAILABLE:
 
             item = Nautilus.MenuItem(
                 name="OwlNautilus::Summarize",
-                label="OWL: Özetle",
-                tip="Seçili belgeyi OWLOS AI ile özetle",
+                label="OWL: Summarize",
+                tip="Summarize the selected document with OWLOS AI",
             )
             item.connect("activate", self._on_summarize, local_path)
             return [item]
