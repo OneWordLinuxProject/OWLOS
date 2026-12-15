@@ -3,7 +3,7 @@
 # Includes:
 #  - owld & owl-mcpd core services + systemd user units
 #  - GNOME Shell extension (owl@onewordlinux.org), Nautilus extension, Terminal AI Mode
-#  - OWL-LOGO.svg branding assets (no Ubuntu Circle of Friends trademark)
+#  - OWL-LOGO.svg branding assets
 #  - OWLOS Plymouth boot splash theme (registered cleanly via update-alternatives)
 #  - Official Subiquity / desktop-provision branding (whitelabel.yaml + slides) & first-boot AI wizard
 set -euo pipefail
@@ -68,7 +68,7 @@ make_bin "owl-ai-setup" "owl_gnome_bridge.ai_wizard" "main"
 cp -r "$ROOT_DIR/extensions/gnome-shell/owl@onewordlinux.org" \
       "$BUILD_DIR/usr/share/gnome-shell/extensions/"
 
-# 4. Install Nautilus right-click extension ('OWL: Özetle')
+# 4. Install Nautilus right-click extension ('OWL: Summarize')
 cp "$ROOT_DIR/src/owl_nautilus/extension.py" \
    "$BUILD_DIR/usr/share/nautilus-python/extensions/owl_nautilus_ext.py"
 
@@ -77,7 +77,7 @@ cp "$ROOT_DIR/src/owl_terminal_mode/owl-shell-hook.sh" \
    "$BUILD_DIR/etc/profile.d/owl-shell-hook.sh"
 chmod 0644 "$BUILD_DIR/etc/profile.d/owl-shell-hook.sh"
 
-# 6. Install OWL-LOGO.svg & rendered PNG icons (Section 6.1 compliant)
+# 6. Install OWL-LOGO.svg & rendered PNG icons
 cp "$ROOT_DIR/OWL-LOGO.svg" "$BUILD_DIR/usr/share/pixmaps/owlos-logo.svg"
 cp "$ROOT_DIR/OWL-LOGO.svg" "$BUILD_DIR/usr/share/icons/hicolor/scalable/apps/owlos-logo.svg"
 cp "$ASSETS_DIR/owl-logo-256.png" "$BUILD_DIR/usr/share/pixmaps/owlos-logo-256.png"
@@ -112,7 +112,7 @@ cp "$ROOT_DIR/packaging/subiquity/apply-preset.py" \
    "$BUILD_DIR/usr/share/owl/apply-preset.py"
 chmod 0755 "$BUILD_DIR/usr/share/owl/apply-preset.py"
 
-# 11. DEBIAN control, postinst, and prerm (clean rollback on apt purge per Section 6.7)
+# 11. DEBIAN control, postinst, and prerm (clean rollback on apt purge)
 cat > "$BUILD_DIR/DEBIAN/control" <<EOF
 Package: ${PKG_NAME}
 Version: ${VERSION}
@@ -124,7 +124,7 @@ Depends: python3 (>= 3.12), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1
 Recommends: python3-nautilus, gnome-shell, plymouth, plymouth-label
 Description: OWLOS (Ubuntu OneWord Remix) core AI daemons, GNOME extensions & branding
  Installs owld (central AI router), owl-mcpd (WineHQ-like dynamic MCP translator),
- GNOME Shell extension (owl@onewordlinux.org), Nautilus right-click 'Özetle',
+ GNOME Shell extension (owl@onewordlinux.org), Nautilus right-click 'OWL: Summarize',
  existing Terminal AI Mode + Error Lightbulb, OWL-LOGO branding, OWLOS Plymouth
  boot splash theme, and modular Subiquity desktop-provision configuration.
 EOF
@@ -137,7 +137,7 @@ if [ -d /usr/share/glib-2.0/schemas ] && command -v glib-compile-schemas >/dev/n
     glib-compile-schemas /usr/share/glib-2.0/schemas || true
 fi
 
-# Register OWLOS Plymouth boot splash via Debian alternatives (no core Ubuntu files overwritten)
+# Register OWLOS Plymouth boot splash via Debian alternatives
 if command -v update-alternatives >/dev/null 2>&1 && [ -f /usr/share/plymouth/themes/owlos/owlos.plymouth ]; then
     update-alternatives --install \
         /usr/share/plymouth/themes/default.plymouth default.plymouth \
@@ -146,7 +146,7 @@ if command -v update-alternatives >/dev/null 2>&1 && [ -f /usr/share/plymouth/th
         /usr/share/plymouth/themes/owlos/owlos.plymouth || true
 fi
 
-# Section 6.5 Opt-in privacy default: minimal_agent until user selects otherwise
+# Opt-in privacy default: minimal_agent until user selects otherwise
 if [ ! -f /etc/owl/defaults.toml ] && [ -x /usr/share/owl/apply-preset.py ]; then
     /usr/share/owl/apply-preset.py --preset minimal_agent --target /etc/owl/defaults.toml || true
 fi
@@ -170,4 +170,4 @@ chmod 0755 "$BUILD_DIR/DEBIAN/prerm"
 
 mkdir -p "$(dirname "$OUT_DEB")"
 dpkg-deb --build --root-owner-group "$BUILD_DIR" "$OUT_DEB"
-echo "[OWLOS] Paket oluşturuldu: $OUT_DEB"
+echo "[OWLOS] Built package: $OUT_DEB"
