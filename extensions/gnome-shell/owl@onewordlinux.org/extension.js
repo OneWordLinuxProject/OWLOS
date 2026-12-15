@@ -1,6 +1,6 @@
 // OWLOS GNOME Shell Extension (owl@onewordlinux.org)
-// - Adds native OWL Quick Settings menu (Tam Ajantik / Yarı Ajantik / Minimum Ajan + Preferences)
-// - Watches active window: when GNOME Settings (Ayarlar) is focused, shows '🦉 Ayarı Özetle' button in the top bar.
+// - Adds native OWL Quick Settings menu (Minimal Agent / Semi-Agentic / Full Agentic + Preferences)
+// - Watches active window: when GNOME Settings is focused, shows '🦉 Summarize Setting' in the top bar.
 
 import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
@@ -45,19 +45,19 @@ class OwlQuickMenuToggle extends QuickSettings.QuickMenuToggle {
     _init(extensionObject) {
         super._init({
             title: 'OWL AI',
-            subtitle: 'Yarı Ajantik',
+            subtitle: 'Minimal Agent',
             iconName: 'starred-symbolic',
             toggleMode: true,
         });
         this._extension = extensionObject;
         this.checked = true;
 
-        this.menu.setHeader('starred-symbolic', 'OWLOS Ajan Modu', 'Mevcut GNOME için AI katmanı');
+        this.menu.setHeader('starred-symbolic', 'OWLOS Agent Mode', 'Native AI layer for GNOME');
 
         const presets = [
-            ['full_agentic', 'Tam Ajantik'],
-            ['semi_agentic', 'Yarı Ajantik'],
-            ['minimal_agent', 'Minimum Ajan'],
+            ['minimal_agent', 'Minimal Agent'],
+            ['semi_agentic', 'Semi-Agentic'],
+            ['full_agentic', 'Full Agentic'],
         ];
         for (const [key, label] of presets) {
             const item = new PopupMenu.PopupMenuItem(label);
@@ -65,7 +65,7 @@ class OwlQuickMenuToggle extends QuickSettings.QuickMenuToggle {
                 runBridgeAsync(['set-preset', key], (err) => {
                     if (!err) {
                         this.subtitle = label;
-                        Main.notify('OWLOS', `Ajan modu güncellendi: ${label}`);
+                        Main.notify('OWLOS', `Agent mode updated: ${label}`);
                     }
                 });
             });
@@ -73,7 +73,7 @@ class OwlQuickMenuToggle extends QuickSettings.QuickMenuToggle {
         }
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        const prefsItem = new PopupMenu.PopupMenuItem('AI Motoru & Eklenti Ayarları...');
+        const prefsItem = new PopupMenu.PopupMenuItem('AI Engine & Extension Preferences...');
         prefsItem.connect('activate', () => this._extension.openPreferences());
         this.menu.addMenuItem(prefsItem);
     }
@@ -82,9 +82,9 @@ class OwlQuickMenuToggle extends QuickSettings.QuickMenuToggle {
 const OwlSettingsContextButton = GObject.registerClass(
 class OwlSettingsContextButton extends PanelMenu.Button {
     _init() {
-        super._init(0.0, 'OWL Ayarı Özetle', true);
+        super._init(0.0, 'OWL Summarize Setting', true);
         this._label = new St.Label({
-            text: '🦉 Ayarı Özetle',
+            text: '🦉 Summarize Setting',
             y_align: 2, // Clutter.ActorAlign.CENTER
         });
         this.add_child(this._label);
@@ -92,14 +92,14 @@ class OwlSettingsContextButton extends PanelMenu.Button {
 
         this.connect('button-press-event', () => {
             const win = global.display.focus_window;
-            const title = win ? (win.get_title() || 'GNOME Ayarlar') : 'GNOME Ayarlar';
-            Main.notify('OWLOS', `'${title}' özeti hazırlanıyor...`);
+            const title = win ? (win.get_title() || 'GNOME Settings') : 'GNOME Settings';
+            Main.notify('OWLOS', `Summarizing '${title}'...`);
             runBridgeAsync(['summarize-setting', '--title', title], (err, data) => {
                 if (err) {
-                    Main.notify('OWLOS Hata', `owld servisine ulaşılamadı: ${err.message}`);
+                    Main.notify('OWLOS Error', `Could not reach owld service: ${err.message}`);
                     return;
                 }
-                Main.notify(`🦉 ${title}`, data.summary || 'Özet üretilemedi.');
+                Main.notify(`🦉 ${title}`, data.summary || 'Unable to generate summary.');
             });
         });
     }

@@ -1,7 +1,7 @@
 {
   "uuid": "owl@onewordlinux.org",
-  "name": "OWLOS — OneWordLinux GNOME Entegrasyonu",
-  "description": "Mevcut GNOME Ayarlar için 'Ayarı Özetle' aksiyonu, Hızlı Ayarlar'da ajan presetleri ve OWLOS AI entegrasyonu.",
+  "name": "OWLOS — OneWordLinux GNOME Integration",
+  "description": "Adds a contextual 'Summarize Setting' action for GNOME Settings, agent preset controls in Quick Settings, and native OWLOS AI integration.",
   "shell-version": ["46", "47", "48", "49", "50"],
   "url": "https://onewordlinux.org",
   "version": 1

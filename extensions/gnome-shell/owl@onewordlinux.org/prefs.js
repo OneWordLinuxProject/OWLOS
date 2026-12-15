@@ -7,17 +7,17 @@ import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 const PROVIDERS = [
-    ['mock', 'Mock (Çevrimdışı Test / Demo)'],
-    ['local', 'Yerel Model (Ollama / llama.cpp)'],
-    ['byok', 'API Anahtarı (BYOK: OpenAI / Gemini / Anthropic)'],
-    ['subscription', 'Abonelik Bağlantısı'],
-    ['owlai', 'OWLAI (Waitlist / Abonelik & Kredi Kodu)'],
+    ['mock', 'Mock (Offline Demo / Passive)'],
+    ['local', 'Local Model (Ollama / llama.cpp)'],
+    ['byok', 'API Key (BYOK: OpenAI / Gemini / Anthropic)'],
+    ['subscription', 'Connected Subscription'],
+    ['owlai', 'OWLAI (Waitlist / Subscription & Credit Code)'],
 ];
 
 const PRESETS = [
-    ['full_agentic', 'Tam Ajantik'],
-    ['semi_agentic', 'Yarı Ajantik'],
-    ['minimal_agent', 'Minimum Ajan'],
+    ['minimal_agent', 'Minimal Agent'],
+    ['semi_agentic', 'Semi-Agentic'],
+    ['full_agentic', 'Full Agentic'],
 ];
 
 function runBridgeSync(args) {
@@ -29,7 +29,7 @@ function runBridgeSync(args) {
         const [, stdout] = proc.communicate_utf8(null, null);
         return JSON.parse((stdout || '{}').trim());
     } catch (_e) {
-        return {provider: {kind: 'mock'}, agent: {preset: 'semi_agentic'}};
+        return {provider: {kind: 'mock'}, agent: {preset: 'minimal_agent'}};
     }
 }
 
@@ -44,50 +44,48 @@ export default class OwlExtensionPreferences extends ExtensionPreferences {
             icon_name: 'starred-symbolic',
         });
 
-        // AI Engine group
         const engineGroup = new Adw.PreferencesGroup({
-            title: 'AI Motoru',
-            description: 'Tüm GNOME eklentilerinin kullandığı merkezi owld AI motoru.',
+            title: 'AI Engine',
+            description: 'Central owld provider shared by all OWLOS GNOME extensions.',
         });
 
-        const providerRow = new Adw.ComboRow({title: 'Aktif Sağlayıcı'});
+        const providerRow = new Adw.ComboRow({title: 'Active Provider'});
         providerRow.set_model(Gtk.StringList.new(PROVIDERS.map(([, label]) => label)));
         const pIdx = PROVIDERS.findIndex(([k]) => k === (prov.kind || 'mock'));
         if (pIdx >= 0)
             providerRow.set_selected(pIdx);
         engineGroup.add(providerRow);
 
-        const localUrlRow = new Adw.EntryRow({title: 'Yerel Sunucu URL'});
+        const localUrlRow = new Adw.EntryRow({title: 'Local Server URL'});
         localUrlRow.set_text(prov.local_url || 'http://127.0.0.1:11434');
         engineGroup.add(localUrlRow);
 
-        const byokKeyRow = new Adw.PasswordEntryRow({title: 'API Anahtarı (BYOK)'});
+        const byokKeyRow = new Adw.PasswordEntryRow({title: 'API Key (BYOK)'});
         byokKeyRow.set_text(prov.byok_api_key || '');
         engineGroup.add(byokKeyRow);
 
-        const owlaiEmailRow = new Adw.EntryRow({title: 'OWLAI Waitlist E-posta'});
+        const owlaiEmailRow = new Adw.EntryRow({title: 'OWLAI Waitlist Email'});
         owlaiEmailRow.set_text(prov.owlai_waitlist_email || '');
         engineGroup.add(owlaiEmailRow);
 
-        const owlaiCodeRow = new Adw.PasswordEntryRow({title: 'OWLAI Erişim / Kredi Kodu'});
+        const owlaiCodeRow = new Adw.PasswordEntryRow({title: 'OWLAI Access / Credit Code'});
         owlaiCodeRow.set_text(prov.owlai_access_code || '');
         engineGroup.add(owlaiCodeRow);
 
         page.add(engineGroup);
 
-        // Agent Preset group
         const presetGroup = new Adw.PreferencesGroup({
-            title: 'Ajan Modu',
-            description: 'Subiquity kurulumundaki Tam Ajantik / Yarı Ajantik / Minimum Ajan seçimi.',
+            title: 'Agent Mode',
+            description: 'Switch between Minimal Agent, Semi-Agentic, and Full Agentic presets.',
         });
-        const presetRow = new Adw.ComboRow({title: 'Aktif Preset'});
+        const presetRow = new Adw.ComboRow({title: 'Active Preset'});
         presetRow.set_model(Gtk.StringList.new(PRESETS.map(([, label]) => label)));
-        const prIdx = PRESETS.findIndex(([k]) => k === (agent.preset || 'semi_agentic'));
+        const prIdx = PRESETS.findIndex(([k]) => k === (agent.preset || 'minimal_agent'));
         if (prIdx >= 0)
             presetRow.set_selected(prIdx);
         presetGroup.add(presetRow);
 
-        const saveBtn = new Gtk.Button({label: 'Kaydet ve owld Servisini Yenile'});
+        const saveBtn = new Gtk.Button({label: 'Save & Reload owld'});
         saveBtn.add_css_class('suggested-action');
         saveBtn.connect('clicked', () => {
             const payload = {
@@ -103,7 +101,7 @@ export default class OwlExtensionPreferences extends ExtensionPreferences {
                 },
             };
             runBridgeSync(['set-config', '--json', JSON.stringify(payload)]);
-            window.add_toast(Adw.Toast.new('OWLOS ayarları kaydedildi.'));
+            window.add_toast(Adw.Toast.new('OWLOS settings saved.'));
         });
         presetGroup.add(saveBtn);
 
