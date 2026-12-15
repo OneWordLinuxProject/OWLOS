@@ -1,0 +1,2 @@
+[org.gnome.shell]
+enabled-extensions=['owl@onewordlinux.org', 'ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'ubuntu-dock@ubuntu.com']
