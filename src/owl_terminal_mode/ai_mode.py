@@ -16,10 +16,10 @@ from owl_terminal_mode.askpass_bridge import AskpassBridge
 
 
 def execute_action_in_current_terminal(action: dict[str, Any]) -> int:
-    """Run an approved command right inside the current GNOME Terminal with isolated sudo."""
+    """Run an approved command inside the current GNOME Terminal with isolated sudo."""
     command = action.get("command")
     if not command:
-        print("[OWL] Çalıştırılacak komut bulunamadı.", file=sys.stderr)
+        print("[OWL] No command to execute.", file=sys.stderr)
         return 1
 
     env = os.environ.copy()
@@ -27,7 +27,7 @@ def execute_action_in_current_terminal(action: dict[str, Any]) -> int:
     if action.get("requires_password"):
         def _ask_inline(submit) -> None:
             try:
-                pwd = getpass.getpass("🔐 [OWL sudo şifresi — LLM'e gönderilmez]: ")
+                pwd = getpass.getpass("🔐 [OWL sudo password — never sent to AI]: ")
                 submit(pwd)
             except (EOFError, KeyboardInterrupt):
                 submit(None)
@@ -63,30 +63,30 @@ def handle_single_prompt(message: str, auto_yes: bool = False) -> int:
 
     tier = action.get("risk_tier", "mutating")
     shell_cmd = action.get("shell_command", "")
-    print(f"\033[1;33m⚡ Onay Gerekli ({tier}):\033[0m {action.get('preview_text', '')}")
+    print(f"\033[1;33m⚡ Approval Required ({tier}):\033[0m {action.get('preview_text', '')}")
     print(f"   $ {shell_cmd}")
 
     if not auto_yes:
         try:
-            ans = input("Çalıştırılsın mı? [E/h]: ").strip().lower()
+            ans = input("Execute command? [Y/n]: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
-            print("\nİptal edildi.")
+            print("\nCancelled.")
             return 130
-        if ans not in ("", "e", "evet", "y", "yes"):
-            print("İptal edildi.")
+        if ans not in ("", "y", "yes", "e", "evet"):
+            print("Cancelled.")
             return 0
 
     code = execute_action_in_current_terminal(action)
     if code == 0:
-        print("\033[1;32m✔ Tamamlandı.\033[0m")
+        print("\033[1;32m✔ Done.\033[0m")
     else:
-        print(f"\033[1;31m✖ Hata kodu ile sonlandı ({code}).\033[0m")
+        print(f"\033[1;31m✖ Exited with status {code}.\033[0m")
     return code
 
 
 def run_ai_repl() -> int:
     """Toggle into interactive AI Mode inside the existing terminal."""
-    print("\033[1;36m🦉 OWL Terminal AI Modu\033[0m (Normal terminale dönmek için 'çık' veya Ctrl+D)")
+    print("\033[1;36m🦉 OWL Terminal AI Mode\033[0m (Type 'exit' or Ctrl+D to return to normal shell)")
     while True:
         try:
             line = input("\033[1;36mowl>\033[0m ").strip()
@@ -95,12 +95,12 @@ def run_ai_repl() -> int:
             return 0
         if not line:
             continue
-        if line.lower() in {"exit", "quit", "çık", "q"}:
+        if line.lower() in {"exit", "quit", "q"}:
             return 0
         try:
             handle_single_prompt(line)
         except Exception as exc:
-            print(f"\033[1;31m[OWL Hata]\033[0m {exc}", file=sys.stderr)
+            print(f"\033[1;31m[OWL Error]\033[0m {exc}", file=sys.stderr)
 
 
 def load_last_recorded_error() -> dict[str, Any] | None:
@@ -114,7 +114,7 @@ def load_last_recorded_error() -> dict[str, Any] | None:
 
 
 def run_error_lightbulb(command: str = "", exit_code: int = 1, stderr: str = "") -> int:
-    """Show 💡 error details and offer an inline 'Çözüm' action in the current terminal."""
+    """Show 💡 error details and offer an inline 'Fix' action in the current terminal."""
     if not command:
         last = load_last_recorded_error()
         if last:
@@ -123,7 +123,7 @@ def run_error_lightbulb(command: str = "", exit_code: int = 1, stderr: str = "")
             stderr = str(last.get("stderr", ""))
 
     if not command:
-        print("💡 Analiz edilecek kayıtlı terminal hatası bulunamadı.", file=sys.stderr)
+        print("💡 No recorded terminal error found to analyze.", file=sys.stderr)
         return 1
 
     res = rpc_call(
@@ -131,18 +131,18 @@ def run_error_lightbulb(command: str = "", exit_code: int = 1, stderr: str = "")
         "owl.analyze_terminal_error",
         {"command": command, "exit_code": exit_code, "stderr": stderr},
     )
-    print(f"\033[1;33m💡 Hata Ayrıntısı (kod {exit_code}):\033[0m {res.get('explanation', '')}")
+    print(f"\033[1;33m💡 Error Details (exit {exit_code}):\033[0m {res.get('explanation', '')}")
     suggested = res.get("suggested_command")
     if not suggested:
         return 0
 
-    print(f"\033[1;32m🛠 Önerilen Çözüm:\033[0m $ {suggested}")
+    print(f"\033[1;32m🛠 Suggested Fix:\033[0m $ {suggested}")
     try:
-        ans = input("Çözüm uygulansın mı? [E/h]: ").strip().lower()
+        ans = input("Apply fix? [Y/n]: ").strip().lower()
     except (EOFError, KeyboardInterrupt):
-        print("\nİptal edildi.")
+        print("\nCancelled.")
         return 130
-    if ans not in ("", "e", "evet", "y", "yes"):
+    if ans not in ("", "y", "yes", "e", "evet"):
         return 0
 
     tokens = shlex.split(suggested)
@@ -160,13 +160,13 @@ def run_error_lightbulb(command: str = "", exit_code: int = 1, stderr: str = "")
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="owl",
-        description="OWLOS Mevcut Terminal İçi AI Modu ve Hata Ampulü",
+        description="OWLOS Native Terminal AI Mode & Error Lightbulb",
     )
-    parser.add_argument("prompt", nargs="*", help="Tek seferlik doğal dil komutu (örn: Firefox kur)")
-    parser.add_argument("--fix", action="store_true", help="💡 Son terminal hatasını analiz et ve çözüm öner")
-    parser.add_argument("--command", default="", help="--fix için başarısız komut")
-    parser.add_argument("--exit-code", type=int, default=1, help="--fix için çıkış kodu")
-    parser.add_argument("--stderr", default="", help="--fix için hata çıktısı")
+    parser.add_argument("prompt", nargs="*", help="One-shot natural-language request (e.g., 'install firefox')")
+    parser.add_argument("--fix", action="store_true", help="💡 Analyze last failed terminal command and suggest a fix")
+    parser.add_argument("--command", default="", help="Failed command for --fix")
+    parser.add_argument("--exit-code", type=int, default=1, help="Exit code for --fix")
+    parser.add_argument("--stderr", default="", help="Error output for --fix")
     args = parser.parse_args(argv)
 
     if args.fix:

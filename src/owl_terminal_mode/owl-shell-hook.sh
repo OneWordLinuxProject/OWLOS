@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# OWLOS Mevcut Terminal Entegrasyonu (GNOME Terminal / Ptyxis — Bash & Zsh)
-# Kullanım: source /path/to/owl-shell-hook.sh
-#   - `owl`           -> Mevcut terminal içinde AI Modu'na geçer
-#   - `owl Firefox kur` -> Tek seferlik doğal dil komutu
-#   - Hatalı komutlarda otomatik 💡 İpucu gösterir (`owl-fix` ile Çözüm)
+# OWLOS Native Terminal Integration (GNOME Terminal / Ptyxis — Bash & Zsh)
+# Usage: source /etc/profile.d/owl-shell-hook.sh
+#   - `owl`                   -> Enter interactive AI Mode inside your current terminal
+#   - `owl "install firefox"` -> One-shot natural-language command
+#   - Failed commands automatically display a 💡 hint (`owl-fix` for diagnosis & fix)
 
 _owl_runtime_dir() {
     if [ -n "${OWL_RUNTIME_DIR:-}" ]; then
@@ -44,7 +44,7 @@ with open(path, "w", encoding="utf-8") as fh:
     json.dump({"command": cmd, "exit_code": code, "stderr": "", "timestamp": time.time()}, fh, ensure_ascii=False)
 PY
 
-    printf '\033[1;33m💡 [OWL İpucu]\033[0m Komut hata verdi (kod: %s). Hata ayrıntısı ve Çözüm için: \033[1mowl-fix\033[0m\n' "$exit_code" >&2
+    printf '\033[1;33m💡 [OWL Hint]\033[0m Command failed (exit %s). Run \033[1mowl-fix\033[0m for details and a fix.\n' "$exit_code" >&2
     return "$exit_code"
 }
 
