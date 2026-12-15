@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OWLOS AI İlk Yapılandırma
+Comment=Subiquity kurulumu sonrası OWLOS AI preset ve motor seçimi
+Exec=/usr/bin/owl-ai-setup --first-boot
+Icon=owlos-logo
+OnlyShowIn=GNOME;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

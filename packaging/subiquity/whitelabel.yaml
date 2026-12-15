@@ -1,0 +1,14 @@
+# Official Canonical ubuntu-desktop-provision customization (no Subiquity fork)
+# Installed to /usr/share/desktop-provision/whitelabel.yaml
+# Complies with OWLOS Section 6.1 (Trademark/Naming) & Section 6.3 (No Forking)
+
+mode: standard
+app-name: "OWLOS (Ubuntu OneWord Remix)"
+
+theme:
+  light:
+    accent-color: "#D47131"
+    elevated-button-color: "#D47131"
+  dark:
+    accent-color: "#D47131"
+    elevated-button-color: "#D47131"
